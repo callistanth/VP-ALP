@@ -1,4 +1,4 @@
-package com.studyfolder.data
+package com.example.studyfolder.data
 
 import android.content.Context
 import java.io.File

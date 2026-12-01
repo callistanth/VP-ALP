@@ -1,4 +1,4 @@
-package com.studyfolder.ui.newtask
+package com.example.studyfolder.ui.newtask
 
 import androidx.lifecycle.ViewModel
 import com.android.identity.documenttype.knowntypes.SampleData

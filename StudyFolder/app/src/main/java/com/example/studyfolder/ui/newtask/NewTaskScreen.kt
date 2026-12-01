@@ -1,4 +1,4 @@
-package com.studyfolder.ui.newtask
+package com.example.studyfolder.ui.newtask
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
