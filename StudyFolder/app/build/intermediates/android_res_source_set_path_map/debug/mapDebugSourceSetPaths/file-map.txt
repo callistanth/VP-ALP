@@ -1,0 +1,8 @@
+com.example.studyfolder.app-pngs-0 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/build/generated/res/pngs/debug
+com.example.studyfolder.app-updated_navigation_xml-1 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/build/generated/updated_navigation_xml/debug
+com.example.studyfolder.app-packageDebugResources-2 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/build/intermediates/incremental/debug/packageDebugResources/merged.dir
+com.example.studyfolder.app-packageDebugResources-3 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/build/intermediates/incremental/debug/packageDebugResources/stripped.dir
+com.example.studyfolder.app-debug-4 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/build/intermediates/merged_res/debug/mergeDebugResources
+com.example.studyfolder.app-debug-5 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/src/debug/res
+com.example.studyfolder.app-main-6 /Users/angiemichelle/Documents/SMT 3/VP/VP-ALP/StudyFolder/app/src/main/res
+gradleHome-0 /Users/angiemichelle/.gradle
