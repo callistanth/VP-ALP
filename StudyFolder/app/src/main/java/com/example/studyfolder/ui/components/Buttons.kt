@@ -25,8 +25,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.studyfolder.ui.theme.Ink
-import com.studyfolder.ui.theme.White
+import com.example.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.theme.White
 
 @Composable
 fun PrimaryButton(

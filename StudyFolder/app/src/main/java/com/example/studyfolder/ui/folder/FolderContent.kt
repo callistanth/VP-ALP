@@ -30,13 +30,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.studyfolder.ui.components.Foli
-import com.studyfolder.ui.components.PrimaryButton
-import com.studyfolder.ui.components.RoundIconButton
-import com.studyfolder.ui.components.toColor
-import com.studyfolder.ui.theme.Ink
-import com.studyfolder.ui.theme.Muted
-import com.studyfolder.ui.theme.White
+import com.example.studyfolder.ui.components.Foli
+import com.example.studyfolder.ui.components.PrimaryButton
+import com.example.studyfolder.ui.components.RoundIconButton
+import com.example.studyfolder.ui.components.toColor
+import com.example.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.theme.Muted
+import com.example.studyfolder.ui.theme.White
 
 @Composable
 fun FolderContent(

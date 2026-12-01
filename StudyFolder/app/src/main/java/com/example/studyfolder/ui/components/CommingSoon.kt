@@ -20,7 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.studyfolder.data.model.FolderColor
-import com.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.theme.Ink
 
 @Composable
 fun ComingSoon(title: String, message: String, color: FolderColor) {

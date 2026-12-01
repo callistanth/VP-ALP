@@ -29,9 +29,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.studyfolder.ui.theme.Ink
-import com.studyfolder.ui.theme.Lime
-import com.studyfolder.ui.theme.White
+import com.example.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.theme.Lime
+import com.example.studyfolder.ui.theme.White
 
 enum class BottomTab(val label: String, val icon: ImageVector) {
     Home("Beranda", Icons.Rounded.Home),

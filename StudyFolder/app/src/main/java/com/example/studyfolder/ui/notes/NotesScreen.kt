@@ -2,7 +2,7 @@ package com.example.studyfolder.ui.notes
 
 import androidx.compose.runtime.Composable
 import com.example.studyfolder.data.model.FolderColor
-import com.studyfolder.ui.components.ComingSoon
+import com.example.studyfolder.ui.components.ComingSoon
 
 @Composable
 fun NotesScreen() {
