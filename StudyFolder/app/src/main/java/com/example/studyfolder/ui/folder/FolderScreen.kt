@@ -5,20 +5,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import com.example.studyfolder.data.SampleData
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyfolder.data.model.FolderColor
-import java.time.LocalDateTime
+import com.example.studyfolder.viewmodel.FolderViewModel
 
+/**
+ * Layar Folder (fitur #1, Callista).
+ * Sudah: daftar folder dari StudyRepository, jumlah tugas & foto, progres, tambah folder.
+ * Belum: ganti nama, hapus, buka isi folder (#7), detail tugas (#6).
+ */
 @Composable
-fun FolderScreen() {
-    val now = remember { LocalDateTime.now() }
+fun FolderScreen(vm: FolderViewModel = viewModel()) {
+    val state by vm.uiState.collectAsStateWithLifecycle()
+
+    // State dialog cukup disimpan di UI, karena hanya soal tampilan
     var showDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     var newColor by remember { mutableStateOf(FolderColor.Lime) }
 
     FolderContent(
-        state = FolderUiState(folders = buildFolderItems(SampleData.subjects, SampleData.tasks(now), now)),
-        onFolderClick = {},
+        state = state,
+        onFolderClick = { /* TODO (Callista): buka isi folder */ },
         onAddFolderClick = { showDialog = true },
     )
 
@@ -29,7 +37,9 @@ fun FolderScreen() {
             onNameChange = { newName = it },
             onColorChange = { newColor = it },
             onConfirm = {
+                vm.addFolder(newName, newColor)
                 newName = ""
+                newColor = FolderColor.Lime
                 showDialog = false
             },
             onDismiss = { showDialog = false },
