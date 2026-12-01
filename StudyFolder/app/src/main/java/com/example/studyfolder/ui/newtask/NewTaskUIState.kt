@@ -1,4 +1,4 @@
-package com.studyfolder.ui.newtask
+package com.example.studyfolder.ui.newtask
 
 import com.example.studyfolder.data.model.Subject
 import java.time.LocalDateTime

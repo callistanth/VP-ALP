@@ -1,4 +1,4 @@
-package com.studyfolder
+package com.example.studyfolder
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity

@@ -1,4 +1,4 @@
-package com.studyfolder.ui.components
+package com.example.studyfolder.ui.components
 
 import androidx.compose.ui.graphics.Color
 import com.example.studyfolder.R

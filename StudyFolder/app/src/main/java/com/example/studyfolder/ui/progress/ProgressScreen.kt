@@ -1,4 +1,4 @@
-package com.studyfolder.ui.progress
+package com.example.studyfolder.ui.progress
 
 import androidx.compose.runtime.Composable
 import com.example.studyfolder.data.model.FolderColor

@@ -1,4 +1,4 @@
-package com.studyfolder.ui.components
+package com.example.studyfolder.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable

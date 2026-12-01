@@ -1,4 +1,4 @@
-package com.studyfolder.ui.home
+package com.example.studyfolder.ui.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue

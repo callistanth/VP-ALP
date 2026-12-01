@@ -1,4 +1,4 @@
-package com.studyfolder.ui.folder
+package com.example.studyfolder.ui.folder
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

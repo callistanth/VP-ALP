@@ -1,4 +1,4 @@
-package com.studyfolder.ui.components
+package com.example.studyfolder.ui.components
 
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter

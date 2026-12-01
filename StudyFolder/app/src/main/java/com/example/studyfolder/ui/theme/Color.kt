@@ -1,4 +1,4 @@
-package com.studyfolder.ui.theme
+package com.example.studyfolder.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

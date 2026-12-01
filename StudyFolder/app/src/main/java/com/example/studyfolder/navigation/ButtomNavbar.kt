@@ -1,4 +1,4 @@
-package com.studyfolder.navigation
+package com.example.studyfolder.navigation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

@@ -1,4 +1,4 @@
-package com.studyfolder.ui.home
+package com.example.studyfolder.ui.home
 
 import com.example.studyfolder.data.model.FolderColor
 import com.example.studyfolder.data.model.Subject

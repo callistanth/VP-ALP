@@ -1,4 +1,4 @@
-package com.studyfolder.navigation
+package com.example.studyfolder.navigation
 
 import kotlinx.serialization.Serializable
 

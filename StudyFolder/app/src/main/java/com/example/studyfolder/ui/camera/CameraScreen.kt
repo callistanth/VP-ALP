@@ -1,4 +1,4 @@
-package com.studyfolder.ui.camera
+package com.example.studyfolder.ui.camera
 
 import android.Manifest
 import android.content.pm.PackageManager

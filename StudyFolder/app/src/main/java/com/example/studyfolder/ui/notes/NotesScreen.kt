@@ -1,4 +1,4 @@
-package com.studyfolder.ui.notes
+package com.example.studyfolder.ui.notes
 
 import androidx.compose.runtime.Composable
 import com.example.studyfolder.data.model.FolderColor
