@@ -1,9 +1,7 @@
 package com.example.studyfolder.ui.newtask
 
 import androidx.lifecycle.ViewModel
-import com.android.identity.documenttype.knowntypes.SampleData
-import com.studyfolder.data.PhotoStorage
-import com.studyfolder.data.SampleData
+import com.example.studyfolder.data.PhotoStorage
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -12,7 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class AddTaskViewModel : ViewModel() {
-    private val subjects = SampleData.subjects
+    private val subjects = com.example.studyfolder.data.SampleData.subjects
     private val _uiState = MutableStateFlow(
         NewTaskUiState(subjects = subjects, selectedSubjectId = subjects.first().id),
     )

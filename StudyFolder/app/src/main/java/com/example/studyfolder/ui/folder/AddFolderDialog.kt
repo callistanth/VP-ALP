@@ -18,8 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.example.studyfolder.data.model.FolderColor
-import com.studyfolder.ui.components.toColor
-import com.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.components.toColor
+import com.example.studyfolder.ui.theme.Ink
 
 @Composable
 fun AddFolderDialog(

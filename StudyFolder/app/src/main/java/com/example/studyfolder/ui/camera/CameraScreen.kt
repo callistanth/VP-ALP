@@ -17,8 +17,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.studyfolder.data.PhotoStorage
-import com.studyfolder.ui.newtask.AddTaskViewModel
+import com.example.studyfolder.data.PhotoStorage
+import com.example.studyfolder.ui.newtask.AddTaskViewModel
 
 @Composable
 fun CameraScreen(

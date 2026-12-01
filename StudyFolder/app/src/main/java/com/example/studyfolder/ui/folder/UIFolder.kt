@@ -3,7 +3,7 @@ package com.example.studyfolder.ui.folder
 import com.example.studyfolder.data.model.FolderColor
 import com.example.studyfolder.data.model.Subject
 import com.example.studyfolder.data.model.Task
-import com.studyfolder.ui.components.deadlineLabel
+import com.example.studyfolder.ui.components.deadlineLabel
 import java.time.LocalDateTime
 import kotlin.collections.filter
 import kotlin.collections.map

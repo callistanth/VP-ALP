@@ -15,13 +15,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
-import com.studyfolder.ui.camera.CameraScreen
-import com.studyfolder.ui.folder.FolderScreen
-import com.studyfolder.ui.home.HomeScreen
-import com.studyfolder.ui.newtask.NewTaskScreen
-import com.studyfolder.ui.notes.NotesScreen
-import com.studyfolder.ui.progress.ProgressScreen
-import com.studyfolder.ui.theme.Cream
+import com.example.studyfolder.ui.folder.FolderScreen
+import com.example.studyfolder.ui.camera.CameraScreen
+import com.example.studyfolder.ui.home.HomeScreen
+import com.example.studyfolder.ui.newtask.NewTaskScreen
+import com.example.studyfolder.ui.notes.NotesScreen
+import com.example.studyfolder.ui.progress.ProgressScreen
+import com.example.studyfolder.ui.theme.Cream
 
 @Composable
 fun AppNavHost(navController: NavHostController = rememberNavController()) {

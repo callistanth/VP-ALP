@@ -37,13 +37,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.studyfolder.data.model.FolderColor
-import com.studyfolder.ui.components.Foli
-import com.studyfolder.ui.components.RoundIconButton
-import com.studyfolder.ui.theme.CameraDark
-import com.studyfolder.ui.theme.Cream
-import com.studyfolder.ui.theme.Ink
-import com.studyfolder.ui.theme.Lime
-import com.studyfolder.ui.theme.White
+import com.example.studyfolder.ui.components.Foli
+import com.example.studyfolder.ui.components.RoundIconButton
+import com.example.studyfolder.ui.theme.CameraDark
+import com.example.studyfolder.ui.theme.Cream
+import com.example.studyfolder.ui.theme.Ink
+import com.example.studyfolder.ui.theme.Lime
+import com.example.studyfolder.ui.theme.White
 
 @Composable
 fun CameraContent(
