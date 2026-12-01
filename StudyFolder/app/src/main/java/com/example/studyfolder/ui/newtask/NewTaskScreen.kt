@@ -1,0 +1,52 @@
+package com.studyfolder.ui.newtask
+
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.LocalDate
+import java.time.LocalTime
+
+@Composable
+fun NewTaskScreen(
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    vm: AddTaskViewModel = viewModel(),
+) {
+    val context = LocalContext.current
+    val state by vm.uiState.collectAsStateWithLifecycle()
+
+    NewTaskContent(
+        state = state,
+        onBack = onBack,
+        onSelectSubject = { id -> vm.selectSubject(id) },
+        onTitleChange = { text -> vm.setTitle(text) },
+        onPickDate = {
+            DatePickerDialog(
+                context,
+                { _, year, month, day -> vm.setDeadlineDate(LocalDate.of(year, month + 1, day)) },
+                state.deadline.year,
+                state.deadline.monthValue - 1,
+                state.deadline.dayOfMonth,
+            ).show()
+        },
+        onPickTime = {
+            TimePickerDialog(
+                context,
+                { _, hour, minute -> vm.setDeadlineTime(LocalTime.of(hour, minute)) },
+                state.deadline.hour,
+                state.deadline.minute,
+                true,
+            ).show()
+        },
+        onAddToCalendarChange = { checked -> vm.setAddToCalendar(checked) },
+        onRemindMeChange = { checked -> vm.setRemindMe(checked) },
+        onAddPhoto = onBack,
+        onSave = {
+            if (vm.save()) onSaved()
+        },
+    )
+}
