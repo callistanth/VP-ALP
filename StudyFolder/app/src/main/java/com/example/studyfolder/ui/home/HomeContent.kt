@@ -1,0 +1,210 @@
+package com.studyfolder.ui.home
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.studyfolder.data.model.FolderColor
+import com.studyfolder.ui.components.Foli
+import com.studyfolder.ui.components.deadlineLabel
+import com.studyfolder.ui.components.formatIndo
+import com.studyfolder.ui.components.toColor
+import com.studyfolder.ui.theme.Ink
+import com.studyfolder.ui.theme.Lavender
+import com.studyfolder.ui.theme.Lime
+import com.studyfolder.ui.theme.Muted
+import com.studyfolder.ui.theme.Tangerine
+import com.studyfolder.ui.theme.White
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+
+@Composable
+fun HomeContent(
+    state: HomeUiState,
+    now: LocalDateTime,
+    onToggleDone: (Int) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item { HomeHeader(state.userName, state.streakDays, now.toLocalDate()) }
+        item { DayStrip(now.toLocalDate()) }
+        item { TargetCard(state.targetDone, state.targetTotal) }
+        for (section in state.sections) {
+            item {
+                Text(
+                    text = section.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+            items(section.tasks) { task ->
+                TaskCard(task, now, onToggleDone)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeHeader(userName: String, streakDays: Int, today: LocalDate) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(Lime)
+                .border(2.dp, Ink, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(userName.take(1), fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(formatIndo(today, "EEEE, d MMM"), style = MaterialTheme.typography.labelMedium, color = Muted)
+            Text("Halo, $userName!", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        }
+        Card(
+            shape = RoundedCornerShape(20.dp),
+            border = BorderStroke(2.dp, Ink),
+            colors = CardDefaults.cardColors(containerColor = White),
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.LocalFireDepartment, contentDescription = null, tint = Tangerine, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("$streakDays hari", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayStrip(today: LocalDate) {
+    val monday = today.with(DayOfWeek.MONDAY)
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (i in 0..6) {
+            val day = monday.plusDays(i.toLong())
+            val isToday = day == today
+            val background = if (isToday) Ink else if (day.isBefore(today)) Lime else White
+            val textColor = if (isToday) White else Ink
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(64.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(background)
+                    .border(1.5.dp, Ink, RoundedCornerShape(16.dp)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(day.dayOfMonth.toString(), fontWeight = FontWeight.Bold, color = textColor)
+                Text(formatIndo(day, "EEE"), style = MaterialTheme.typography.labelSmall, color = textColor)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TargetCard(done: Int, total: Int) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(2.dp, Ink),
+        colors = CardDefaults.cardColors(containerColor = Lavender),
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Target hari ini", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("$done dari $total tugas selesai", style = MaterialTheme.typography.bodySmall)
+                LinearProgressIndicator(
+                    progress = { if (total == 0) 0f else done.toFloat() / total },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(RoundedCornerShape(5.dp)),
+                    color = Ink,
+                    trackColor = White,
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Foli(color = FolderColor.Yellow, modifier = Modifier.size(72.dp))
+        }
+    }
+}
+
+@Composable
+private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(2.dp, Ink),
+        colors = CardDefaults.cardColors(containerColor = task.color.toColor()),
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(
+                checked = task.isDone,
+                onCheckedChange = { onToggleDone(task.id) },
+                colors = CheckboxDefaults.colors(checkedColor = Ink, uncheckedColor = Ink, checkmarkColor = White),
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = task.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
+                )
+                Text(task.subjectName, style = MaterialTheme.typography.labelMedium)
+                Text("${task.photoCount} foto", style = MaterialTheme.typography.labelSmall, color = Muted)
+            }
+            Text(
+                text = deadlineLabel(task.deadline, now),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}

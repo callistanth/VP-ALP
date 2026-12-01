@@ -1,0 +1,18 @@
+package com.studyfolder.ui.newtask
+
+import com.example.studyfolder.data.model.Subject
+import java.time.LocalDateTime
+
+data class NewTaskUiState(
+    val subjects: List<Subject> = emptyList(),
+    val photoPaths: List<String> = emptyList(),
+    val selectedSubjectId: Int? = null,
+    val title: String = "",
+    val deadline: LocalDateTime = LocalDateTime.now().plusDays(1).withHour(23).withMinute(59).withSecond(0).withNano(0),
+    val addToCalendar: Boolean = true,
+    val remindMe: Boolean = true,
+    val errorMessage: String? = null,
+) {
+    val canSave: Boolean
+        get() = selectedSubjectId != null && title.isNotBlank()
+}
