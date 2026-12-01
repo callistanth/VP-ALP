@@ -1,34 +1,52 @@
 package com.studyfolder.ui.newtask
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import com.example.studyfolder.data.SampleData
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.time.LocalDate
+import java.time.LocalTime
 
 @Composable
-fun NewTaskScreen(onBack: () -> Unit, onSaved: () -> Unit) {
-    var state by remember {
-        mutableStateOf(
-            NewTaskUiState(
-                subjects = SampleData.subjects,
-                photoPaths = listOf("contoh1.jpg", "contoh2.jpg"),
-                selectedSubjectId = SampleData.subjects.first().id,
-            ),
-        )
-    }
+fun NewTaskScreen(
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
+    vm: AddTaskViewModel = viewModel(),
+) {
+    val context = LocalContext.current
+    val state by vm.uiState.collectAsStateWithLifecycle()
 
     NewTaskContent(
         state = state,
         onBack = onBack,
-        onSelectSubject = { id -> state = state.copy(selectedSubjectId = id) },
-        onTitleChange = { text -> state = state.copy(title = text) },
-        onPickDate = {},
-        onPickTime = {},
-        onAddToCalendarChange = { checked -> state = state.copy(addToCalendar = checked) },
-        onRemindMeChange = { checked -> state = state.copy(remindMe = checked) },
+        onSelectSubject = { id -> vm.selectSubject(id) },
+        onTitleChange = { text -> vm.setTitle(text) },
+        onPickDate = {
+            DatePickerDialog(
+                context,
+                { _, year, month, day -> vm.setDeadlineDate(LocalDate.of(year, month + 1, day)) },
+                state.deadline.year,
+                state.deadline.monthValue - 1,
+                state.deadline.dayOfMonth,
+            ).show()
+        },
+        onPickTime = {
+            TimePickerDialog(
+                context,
+                { _, hour, minute -> vm.setDeadlineTime(LocalTime.of(hour, minute)) },
+                state.deadline.hour,
+                state.deadline.minute,
+                true,
+            ).show()
+        },
+        onAddToCalendarChange = { checked -> vm.setAddToCalendar(checked) },
+        onRemindMeChange = { checked -> vm.setRemindMe(checked) },
         onAddPhoto = onBack,
-        onSave = onSaved,
+        onSave = {
+            if (vm.save()) onSaved()
+        },
     )
 }

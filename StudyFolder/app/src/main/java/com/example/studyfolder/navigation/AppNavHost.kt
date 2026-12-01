@@ -4,7 +4,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -49,16 +51,20 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             composable<ProgressRoute> { ProgressScreen() }
 
             navigation<AddTaskGraph>(startDestination = CameraRoute) {
-                composable<CameraRoute> {
+                composable<CameraRoute> { entry ->
+                    val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
                     CameraScreen(
                         onClose = { navController.popBackStack(AddTaskGraph, inclusive = true) },
                         onNext = { navController.navigate(NewTaskRoute) },
+                        vm = viewModel(graphEntry),
                     )
                 }
-                composable<NewTaskRoute> {
+                composable<NewTaskRoute> { entry ->
+                    val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
                     NewTaskScreen(
                         onBack = { navController.popBackStack() },
                         onSaved = { navController.popBackStack(HomeRoute, inclusive = false) },
+                        vm = viewModel(graphEntry),
                     )
                 }
             }
