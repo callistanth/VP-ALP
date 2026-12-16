@@ -14,6 +14,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.io.File
 
+// BELUM DIAJARKAN: seluruh file ini (CameraX dan AndroidView)
+
+/** Pratinjau kamera. AndroidView menampilkan View Android lama (PreviewView) di dalam Compose. */
 @Composable
 fun CameraXPreview(controller: LifecycleCameraController) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -27,13 +30,14 @@ fun CameraXPreview(controller: LifecycleCameraController) {
         },
         modifier = Modifier.fillMaxSize(),
     )
-
+    // Kamera menyala saat layar tampil dan mati saat layar ditutup
     DisposableEffect(lifecycleOwner) {
         controller.bindToLifecycle(lifecycleOwner)
         onDispose { controller.unbind() }
     }
 }
 
+/** Ambil satu foto dan simpan ke [file]. */
 fun takePhoto(
     controller: LifecycleCameraController,
     file: File,

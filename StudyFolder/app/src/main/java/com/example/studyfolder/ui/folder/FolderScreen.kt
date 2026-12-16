@@ -8,15 +8,17 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyfolder.data.model.FolderColor
-import com.example.studyfolder.viewmodel.FolderViewModel
 
 /**
  * Layar Folder (fitur #1, Callista).
- * Sudah: daftar folder dari StudyRepository, jumlah tugas & foto, progres, tambah folder.
- * Belum: ganti nama, hapus, buka isi folder (#7), detail tugas (#6).
+ * 20%: daftar folder, jumlah tugas & foto, progres, tambah folder.
+ * 50%: data dari backend, loading & error, buka isi folder (#7).
  */
 @Composable
-fun FolderScreen(vm: FolderViewModel = viewModel()) {
+fun FolderScreen(
+    onFolderClick: (Int) -> Unit,
+    vm: FolderViewModel = viewModel(),
+) {
     val state by vm.uiState.collectAsStateWithLifecycle()
 
     // State dialog cukup disimpan di UI, karena hanya soal tampilan
@@ -26,8 +28,9 @@ fun FolderScreen(vm: FolderViewModel = viewModel()) {
 
     FolderContent(
         state = state,
-        onFolderClick = { /* TODO (Callista): buka isi folder */ },
+        onFolderClick = onFolderClick,
         onAddFolderClick = { showDialog = true },
+        onRetry = { vm.load() },
     )
 
     if (showDialog) {

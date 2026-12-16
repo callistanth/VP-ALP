@@ -33,6 +33,7 @@ import com.example.studyfolder.ui.theme.Ink
 import com.example.studyfolder.ui.theme.Lime
 import com.example.studyfolder.ui.theme.White
 
+/** Empat tab di bar navigasi. Tombol kamera di tengah bukan tab. */
 enum class BottomTab(val label: String, val icon: ImageVector) {
     Home("Beranda", Icons.Rounded.Home),
     Folder("Folder", Icons.Rounded.Folder),
@@ -40,6 +41,7 @@ enum class BottomTab(val label: String, val icon: ImageVector) {
     Progress("Progres", Icons.Rounded.LocalFireDepartment),
 }
 
+/** Bar navigasi pil gelap, 5 item, tombol kamera menonjol di tengah. */
 @Composable
 fun BottomNavBar(
     selectedTab: BottomTab,
@@ -66,7 +68,7 @@ fun BottomNavBar(
         ) {
             NavIcon(BottomTab.Home, selectedTab, onTabClick)
             NavIcon(BottomTab.Folder, selectedTab, onTabClick)
-            Spacer(Modifier.width(68.dp))
+            Spacer(Modifier.width(68.dp)) // tempat tombol kamera
             NavIcon(BottomTab.Notes, selectedTab, onTabClick)
             NavIcon(BottomTab.Progress, selectedTab, onTabClick)
         }

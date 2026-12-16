@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studyfolder.data.model.FolderColor
 import com.example.studyfolder.ui.theme.Ink
 
+/** Layar sementara untuk tab yang belum dikerjakan. */
 @Composable
 fun ComingSoon(title: String, message: String, color: FolderColor) {
     Column(

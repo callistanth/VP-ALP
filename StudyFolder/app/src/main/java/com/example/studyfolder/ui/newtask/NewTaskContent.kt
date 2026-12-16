@@ -54,6 +54,7 @@ import com.example.studyfolder.ui.theme.Lime
 import com.example.studyfolder.ui.theme.Muted
 import com.example.studyfolder.ui.theme.White
 
+/** Isi form Tugas baru (stateless). */
 @Composable
 fun NewTaskContent(
     state: NewTaskUiState,
@@ -82,6 +83,7 @@ fun NewTaskContent(
             Spacer(Modifier.width(12.dp))
             Text("Tugas baru", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         }
+
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -89,6 +91,7 @@ fun NewTaskContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             PhotoSlots(state.photoPaths.size, onAddPhoto)
+
             FieldLabel("Simpan ke folder")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(state.subjects) { subject ->
@@ -100,6 +103,7 @@ fun NewTaskContent(
                     )
                 }
             }
+
             OutlinedTextField(
                 value = state.title,
                 onValueChange = onTitleChange,
@@ -109,11 +113,13 @@ fun NewTaskContent(
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
             )
+
             FieldLabel("Deadline")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ValueBox(Icons.Rounded.CalendarMonth, formatIndo(state.deadline, "EEE, d MMM yyyy"), onPickDate, Modifier.weight(1f))
                 ValueBox(Icons.Rounded.Schedule, formatIndo(state.deadline, "HH:mm"), onPickTime, Modifier.width(120.dp))
             }
+
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -125,6 +131,7 @@ fun NewTaskContent(
                     ToggleRow("Ingatkan aku", "1 hari & 1 jam sebelum", state.remindMe, onRemindMeChange)
                 }
             }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Foli(color = FolderColor.Yellow, modifier = Modifier.size(40.dp))
                 Spacer(Modifier.width(8.dp))
@@ -134,6 +141,7 @@ fun NewTaskContent(
                 )
             }
         }
+
         if (state.errorMessage != null) {
             Text(
                 text = state.errorMessage,

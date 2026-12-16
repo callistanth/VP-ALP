@@ -10,6 +10,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
 import java.time.LocalTime
 
+/**
+ * Form Tugas baru (fitur #3, Michelle).
+ * Sudah: foto dari kamera, pilih folder, judul, tanggal & jam deadline, opsi kalender & pengingat, cek isian.
+ * Belum: simpan ke StudyRepository (menunggu branch callista), catatan opsional, hapus foto.
+ */
 @Composable
 fun NewTaskScreen(
     onBack: () -> Unit,
@@ -25,6 +30,7 @@ fun NewTaskScreen(
         onSelectSubject = { id -> vm.selectSubject(id) },
         onTitleChange = { text -> vm.setTitle(text) },
         onPickDate = {
+            // BELUM DIAJARKAN: dialog kalender bawaan Android (bulan dihitung dari 0)
             DatePickerDialog(
                 context,
                 { _, year, month, day -> vm.setDeadlineDate(LocalDate.of(year, month + 1, day)) },
@@ -34,6 +40,7 @@ fun NewTaskScreen(
             ).show()
         },
         onPickTime = {
+            // BELUM DIAJARKAN: dialog jam bawaan Android
             TimePickerDialog(
                 context,
                 { _, hour, minute -> vm.setDeadlineTime(LocalTime.of(hour, minute)) },
@@ -44,7 +51,7 @@ fun NewTaskScreen(
         },
         onAddToCalendarChange = { checked -> vm.setAddToCalendar(checked) },
         onRemindMeChange = { checked -> vm.setRemindMe(checked) },
-        onAddPhoto = onBack,
+        onAddPhoto = onBack, // kembali ke kamera untuk menambah foto
         onSave = {
             if (vm.save()) onSaved()
         },

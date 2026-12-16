@@ -5,9 +5,8 @@ import com.example.studyfolder.data.model.Subject
 import com.example.studyfolder.data.model.Task
 import com.example.studyfolder.ui.components.deadlineLabel
 import java.time.LocalDateTime
-import kotlin.collections.filter
-import kotlin.collections.map
 
+/** Satu kartu folder di layar Folder. */
 data class FolderItemUi(
     val id: Int,
     val name: String,
@@ -18,11 +17,16 @@ data class FolderItemUi(
     val nextDeadline: String,
 )
 
+/** Semua yang ditampilkan layar Folder. */
 data class FolderUiState(
     val semesterLabel: String = "Semester Ganjil 2026/2027",
     val folders: List<FolderItemUi> = emptyList(),
+    // ---- tambahan 50% ----
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
 )
 
+/** Hitung isi tiap kartu folder dari daftar mata kuliah dan tugas. */
 fun buildFolderItems(subjects: List<Subject>, tasks: List<Task>, now: LocalDateTime): List<FolderItemUi> {
     return subjects.map { subject ->
         val subjectTasks = tasks.filter { it.subjectId == subject.id }

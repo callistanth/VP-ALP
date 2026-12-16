@@ -5,7 +5,9 @@ import java.io.File
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
+/** Foto disimpan di penyimpanan internal aplikasi (bukan galeri HP), sesuai fitur #2. */
 object PhotoStorage {
+
     fun newPhotoFile(context: Context): File {
         val folder = File(context.filesDir, "photos")
         folder.mkdirs()

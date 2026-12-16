@@ -5,6 +5,7 @@ import com.example.studyfolder.data.model.Subject
 import com.example.studyfolder.data.model.Task
 import java.time.LocalDateTime
 
+/** Satu kartu tugas di Beranda. */
 data class TaskItemUi(
     val id: Int,
     val title: String,
@@ -15,11 +16,13 @@ data class TaskItemUi(
     val isDone: Boolean,
 )
 
+/** Kelompok tugas di Beranda, mis. "Terlambat" atau "Hari ini". */
 data class TaskSection(
     val title: String,
     val tasks: List<TaskItemUi>,
 )
 
+/** Semua yang ditampilkan layar Beranda. */
 data class HomeUiState(
     val userName: String = "Michelle",
     val streakDays: Int = 12,
@@ -28,6 +31,7 @@ data class HomeUiState(
     val sections: List<TaskSection> = emptyList(),
 )
 
+/** Ubah Task (data) jadi TaskItemUi (yang dipakai UI). */
 fun Task.toItemUi(subjects: List<Subject>): TaskItemUi {
     val subject = subjects.find { it.id == subjectId }
     return TaskItemUi(
