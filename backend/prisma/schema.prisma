@@ -7,14 +7,31 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// TABEL USER: akun untuk login (Angel)
+model User {
+  id           Int             @id @default(autoincrement())
+  name         String
+  email        String          @unique
+  passwordHash String          @map("password_hash")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  memberships  SubjectMember[]
+  activityDays ActivityDay[]
+
+  @@map("users")
+}
+
 /// TABEL SUBJECT: folder mata kuliah (fitur #1, Callista)
 model Subject {
-  id        Int      @id @default(autoincrement())
-  name      String
-  color     String   /// "Lime" | "Pink" | "Lavender" | "Yellow"
-  createdAt DateTime @default(now()) @map("created_at")
-  tasks     Task[]
-  notes     Note[]
+  id         Int             @id @default(autoincrement())
+  name       String
+  color      String          /// "Lime" | "Pink" | "Lavender" | "Yellow"
+  inviteCode String?         @unique @map("invite_code") /// kode untuk bagikan folder (fitur #15)
+  shareRole  String          @default("editor") @map("share_role") /// akses teman yang gabung: "viewer" | "editor"
+  createdAt  DateTime        @default(now()) @map("created_at")
+  tasks      Task[]
+  notes      Note[]
+  photos     TaskPhoto[]     /// foto saja
+  members    SubjectMember[]
 
   @@map("subjects")
 }
@@ -38,14 +55,21 @@ model Task {
 }
 
 /// TABEL TASK_PHOTO: foto tugas (fitur #2). File-nya disimpan di folder uploads/
+/// Satu foto milik SALAH SATU dari: tugas, catatan, atau langsung folder ("Foto saja").
 model TaskPhoto {
   id        Int      @id @default(autoincrement())
-  taskId    Int      @map("task_id")
+  taskId    Int?     @map("task_id")
+  noteId    Int?     @map("note_id")
+  subjectId Int?     @map("subject_id") /// diisi untuk "Foto saja" yang langsung disimpan ke folder
   url       String   /// mis. "/uploads/1733700000-123.jpg"
   createdAt DateTime @default(now()) @map("created_at")
-  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  task      Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  note      Note?    @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  subject   Subject? @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@index([taskId])
+  @@index([noteId])
+  @@index([subjectId])
   @@map("task_photos")
 }
 
@@ -58,7 +82,33 @@ model Note {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  photos    TaskPhoto[]
 
   @@index([subjectId])
   @@map("notes")
+}
+
+/// TABEL SUBJECT_MEMBER: siapa saja yang bisa membuka folder (fitur #15, Callista)
+model SubjectMember {
+  subjectId Int      @map("subject_id")
+  userId    Int      @map("user_id")
+  role      String   /// "owner" | "editor" (bisa menambah) | "viewer" (bisa lihat)
+  createdAt DateTime @default(now()) @map("created_at")
+  subject   Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([subjectId, userId])
+  @@index([userId])
+  @@map("subject_members")
+}
+
+/// TABEL ACTIVITY_DAY: hari-hari saat aplikasi dibuka per akun, untuk streak (fitur #16, Angel)
+model ActivityDay {
+  userId    Int      @map("user_id")
+  date      String   /// "YYYY-MM-DD" menurut tanggal di HP
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+  @@map("activity_days")
 }

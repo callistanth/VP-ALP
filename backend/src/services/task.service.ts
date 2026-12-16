@@ -6,9 +6,10 @@ import type { task, updateTask } from '../validations/task.validation';
 const withPhotos = { photos: { orderBy: { id: 'asc' as const } } };
 
 export const taskService = {
-  list(subjectId?: number) {
+  // Hanya tugas di folder tempat user jadi anggota
+  list(userId: number, subjectId?: number) {
     return prisma.task.findMany({
-      where: subjectId ? { subjectId } : {},
+      where: { subject: { members: { some: { userId } } }, ...(subjectId ? { subjectId } : {}) },
       orderBy: [{ deadline: 'asc' }, { id: 'asc' }],
       include: withPhotos,
     });

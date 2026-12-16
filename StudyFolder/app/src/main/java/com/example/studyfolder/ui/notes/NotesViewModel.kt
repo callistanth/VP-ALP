@@ -24,6 +24,9 @@ class NotesViewModel(
         load()
     }
 
+    /**
+     * [READ] Ambil ulang data dari server. Daftar catatan ikut berubah lewat collect di init.
+     */
     fun load() {
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
@@ -33,37 +36,26 @@ class NotesViewModel(
         }
     }
 
-    /** Filter per folder. null = semua. */
+    /**
+     * Chip filter folder. null = semua folder.
+     */
     fun selectSubject(id: Int?) {
         _uiState.value = _uiState.value.copy(selectedSubjectId = id)
         refresh()
     }
 
+    /**
+     * Kolom cari: setiap huruf diketik, daftar disaring ulang.
+     */
     fun setQuery(text: String) {
         _uiState.value = _uiState.value.copy(query = text)
         refresh()
     }
 
-    /** Simpan catatan baru (id = null) atau ubah catatan lama. */
-    fun save(id: Int?, subjectId: Int, title: String, content: String) {
-        if (title.isBlank()) return
-        viewModelScope.launch {
-            val result = if (id == null) {
-                repository.addNote(subjectId, title, content)
-            } else {
-                repository.updateNote(id, subjectId, title, content)
-            }
-            result.onFailure { e -> _uiState.value = _uiState.value.copy(errorMessage = e.message) }
-        }
-    }
-
-    fun delete(id: Int) {
-        viewModelScope.launch {
-            repository.deleteNote(id)
-                .onFailure { e -> _uiState.value = _uiState.value.copy(errorMessage = e.message) }
-        }
-    }
-
+    /**
+     * Yang tampil = semua catatan -> disaring per folder -> disaring kata kunci
+     * (judul atau isi, huruf besar/kecil tidak dibedakan) -> diubah jadi item kartu dengan tanggal format Indonesia.
+     */
     private fun refresh() {
         val state = _uiState.value
         val subjects = repository.subjects.value

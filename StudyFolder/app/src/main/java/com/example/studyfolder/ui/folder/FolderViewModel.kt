@@ -29,7 +29,10 @@ class FolderViewModel(
         load()
     }
 
-    /** 50%: ambil data dari server. Dipanggil saat layar dibuka dan tombol "Coba lagi". */
+    /**
+     * [READ] Ambil semua data dari server. Dipanggil saat layar dibuka dan tombol "Coba lagi".
+     * Hasilnya tidak disimpan di sini: StateFlow repository berubah -> collect di init -> refresh() menyusun kartu.
+     */
     fun load() {
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
@@ -39,6 +42,10 @@ class FolderViewModel(
         }
     }
 
+    /**
+     * [CREATE] Simpan folder baru dari AddFolderDialog. Nama kosong diabaikan.
+     * Tidak perlu menambah ke uiState sendiri: repository menambah ke subjects -> collect -> kartu baru muncul.
+     */
     fun addFolder(name: String, color: FolderColor) {
         if (name.isBlank()) return
         viewModelScope.launch {
@@ -47,6 +54,23 @@ class FolderViewModel(
         }
     }
 
+    /**
+     * [CREATE] Gabung ke folder teman pakai kode (tombol GroupAdd di layar Folder).
+     * onDone(pesan) dipanggil dengan hasilnya. 404 dari server berarti kodenya salah atau sudah dimatikan.
+     */
+    fun join(code: String, onDone: (String) -> Unit) {
+        if (code.isBlank()) return
+        viewModelScope.launch {
+            repository.joinFolder(code)
+                .onSuccess { subject -> onDone("Berhasil gabung ke ${subject.name}") }
+                .onFailure { e -> onDone(if (e.message == "Data tidak ditemukan.") "Kode tidak ditemukan" else e.message ?: "Gagal gabung") }
+        }
+    }
+
+    /**
+     * Susun ulang kartu folder dari subjects + tasks (jumlah tugas, label penting, "Dari teman").
+     * Dipanggil setiap kali data di repository berubah.
+     */
     private fun refresh() {
         _uiState.value = _uiState.value.copy(
             folders = buildFolderItems(

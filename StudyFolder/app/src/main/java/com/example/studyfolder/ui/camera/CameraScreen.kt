@@ -25,12 +25,15 @@ import com.example.studyfolder.ui.newtask.AddTaskViewModel
  * Kamera dalam aplikasi (fitur #2, Michelle).
  * 20%: izin kamera, pratinjau, ambil beberapa foto, flash, foto terbawa ke form.
  * 50%: impor beberapa foto dari galeri, folder diambil dari backend (hapus foto ada di form Tugas baru).
+ * Sekarang: setelah memotret, pilih simpan sebagai Tugas, Catatan, atau Foto saja.
  * Belum: crop, impor PDF (#10).
  */
 @Composable
 fun CameraScreen(
     onClose: () -> Unit,
-    onNext: () -> Unit,
+    onChooseTask: () -> Unit,
+    onChooseNote: () -> Unit,
+    onChoosePhotoOnly: () -> Unit,
     vm: AddTaskViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -65,6 +68,7 @@ fun CameraScreen(
     }
 
     var flashOn by remember { mutableStateOf(false) }
+    var showChoice by remember { mutableStateOf(false) }
     var isCapturing by remember { mutableStateOf(false) }
 
     val folderName = state.subjects.find { it.id == state.selectedSubjectId }?.name ?: "Pilih folder"
@@ -104,9 +108,29 @@ fun CameraScreen(
         onImport = {
             galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         },
-        onNext = onNext,
+        onNext = { showChoice = true },
         preview = {
             if (hasPermission) CameraXPreview(controller) else PreviewPlaceholder()
         },
     )
+
+    // Pilihan setelah memotret
+    if (showChoice) {
+        CameraChoiceDialog(
+            photoCount = state.photoPaths.size,
+            onTask = {
+                showChoice = false
+                onChooseTask()
+            },
+            onNote = {
+                showChoice = false
+                onChooseNote()
+            },
+            onPhotoOnly = {
+                showChoice = false
+                onChoosePhotoOnly()
+            },
+            onDismiss = { showChoice = false },
+        )
+    }
 }

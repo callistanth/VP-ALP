@@ -38,12 +38,19 @@ data class ProgressStats(
 }
 
 /**
- * Hari aktif = hari saat kamu menyimpan tugas, mencentang tugas, atau menulis catatan.
+ * Hari aktif = hari saat kamu membuka aplikasi, menyimpan tugas, mencentang tugas, atau menulis catatan.
  * Streak = jumlah hari aktif berturut-turut sampai hari ini.
  * Kalau hari ini belum aktif, streak dihitung sampai kemarin (belum putus sampai hari ini berakhir).
  */
-fun calculateProgress(tasks: List<Task>, notes: List<Note>, subjects: List<Subject>, today: LocalDate): ProgressStats {
+fun calculateProgress(
+    tasks: List<Task>,
+    notes: List<Note>,
+    subjects: List<Subject>,
+    today: LocalDate,
+    openDays: List<LocalDate> = emptyList(),
+): ProgressStats {
     val activeDays = mutableSetOf<LocalDate>()
+    activeDays.addAll(openDays) // membuka aplikasi sudah dihitung aktif
     for (task in tasks) {
         task.createdAt?.let { activeDays.add(it.toLocalDate()) }
         task.doneAt?.let { activeDays.add(it.toLocalDate()) }

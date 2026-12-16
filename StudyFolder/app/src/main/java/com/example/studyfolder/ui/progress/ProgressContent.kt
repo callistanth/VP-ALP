@@ -1,5 +1,7 @@
 package com.example.studyfolder.ui.progress
 
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import com.example.studyfolder.ui.components.RoundIconButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,7 +55,13 @@ import com.example.studyfolder.ui.theme.White
 
 /** Isi layar Progres (stateless). */
 @Composable
-fun ProgressContent(state: ProgressUiState, onRetry: () -> Unit) {
+fun ProgressContent(
+    state: ProgressUiState,
+    onRetry: () -> Unit,
+    userName: String = "",
+    email: String = "",
+    onLogout: () -> Unit = {},
+) {
     val stats = state.stats
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -61,7 +69,14 @@ fun ProgressContent(state: ProgressUiState, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            Text("Progres belajar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Progres belajar", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Masuk sebagai $userName · $email", style = MaterialTheme.typography.labelMedium, color = Muted)
+                }
+                // Keluar dari akun (Angel)
+                RoundIconButton(Icons.AutoMirrored.Rounded.Logout, "Keluar", onLogout)
+            }
         }
         if (state.isLoading && stats.taskCount == 0) item { LoadingRow() }
         if (state.errorMessage != null) item { ErrorCard(state.errorMessage, onRetry) }

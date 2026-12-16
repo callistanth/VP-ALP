@@ -18,6 +18,7 @@ import java.time.LocalDateTime
 /**
  * Isi folder (fitur #7, Callista).
  * 50%: daftar tugas di folder, centang selesai, ubah nama/warna, hapus folder.
+ * Sekarang: tab Tugas / Catatan / Foto. Tab Foto berisi semua foto di folder (foto saja, foto tugas, foto catatan).
  * Belum: urutkan/filter tugas, cari.
  */
 @Composable
@@ -25,17 +26,21 @@ fun FolderDetailScreen(
     subjectId: Int,
     onBack: () -> Unit,
     onTaskClick: (Int) -> Unit,
+    onNoteClick: (Int) -> Unit = {},
+    initialTab: FolderTab = FolderTab.Tasks,
     vm: FolderDetailViewModel = viewModel(),
 ) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val now = remember { LocalDateTime.now() }
 
     // BELUM DIAJARKAN: LaunchedEffect = jalankan kode sekali saat layar tampil (atau saat key berubah)
-    LaunchedEffect(subjectId) { vm.start(subjectId) }
+    LaunchedEffect(subjectId) { vm.start(subjectId, initialTab) }
     LaunchedEffect(state.isDeleted) { if (state.isDeleted) onBack() }
 
     var showEdit by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
+    var showShare by remember { mutableStateOf(false) }
+    var showLeaveConfirm by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf("") }
     var editColor by remember { mutableStateOf(FolderColor.Lime) }
 
@@ -52,6 +57,14 @@ fun FolderDetailScreen(
         onRetry = { vm.load() },
         onTaskClick = onTaskClick,
         onToggleDone = { id -> vm.toggleDone(id) },
+        onSelectTab = { tab -> vm.selectTab(tab) },
+        onNoteClick = onNoteClick,
+        onDeletePhoto = { id -> vm.deletePhoto(id) },
+        onShare = {
+            vm.loadMembers()
+            showShare = true
+        },
+        onLeave = { showLeaveConfirm = true },
     )
 
     if (showEdit) {
@@ -83,6 +96,34 @@ fun FolderDetailScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteConfirm = false }) { Text("Batal") }
+            },
+        )
+    }
+
+    // Bagikan folder (fitur #15)
+    val subject = state.subject
+    if (showShare && subject != null) {
+        ShareFolderDialog(
+            subject = subject,
+            members = state.members,
+            onCreateCode = { role -> vm.createInvite(role) },
+            onRemoveCode = { vm.removeInvite() },
+            onDismiss = { showShare = false },
+        )
+    }
+    if (showLeaveConfirm) {
+        AlertDialog(
+            onDismissRequest = { showLeaveConfirm = false },
+            title = { Text("Keluar dari folder?") },
+            text = { Text("Folder \"${state.subject?.name}\" tidak akan muncul lagi di akunmu. Kamu bisa gabung lagi pakai kode.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showLeaveConfirm = false
+                    vm.leave()
+                }) { Text("Keluar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLeaveConfirm = false }) { Text("Batal") }
             },
         )
     }

@@ -10,4 +10,6 @@ data class Note(
     val content: String,
     val createdAt: LocalDateTime,
     val updatedAt: LocalDateTime,
+    val photoPaths: List<String> = emptyList(), // URL foto lampiran
+    val photoIds: List<Int> = emptyList(),
 )

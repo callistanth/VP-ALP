@@ -18,6 +18,9 @@ class TaskDetailViewModel(
 
     private var taskId: Int? = null
 
+    /**
+     * Dipanggil layar dengan id tugas dari route, hanya sekali. Mulai collect lalu ambil versi terbaru.
+     */
     fun start(id: Int) {
         if (taskId != null) return
         taskId = id
@@ -38,6 +41,9 @@ class TaskDetailViewModel(
         }
     }
 
+    /**
+     * [UPDATE] Tandai selesai / belum dari halaman detail.
+     */
     fun toggleDone() {
         val task = _uiState.value.task ?: return
         viewModelScope.launch {
@@ -46,6 +52,9 @@ class TaskDetailViewModel(
         }
     }
 
+    /**
+     * [DELETE] Hapus satu foto tugas.
+     */
     fun deletePhoto(photoId: Int) {
         val id = taskId ?: return
         viewModelScope.launch {
@@ -54,6 +63,10 @@ class TaskDetailViewModel(
         }
     }
 
+    /**
+     * [DELETE] Hapus tugas. Berhasil -> isDeleted = true -> layar kembali.
+     * Acara kalendernya dihapus oleh TaskDetailScreen sebelum fungsi ini dipanggil.
+     */
     fun deleteTask() {
         val id = taskId ?: return
         viewModelScope.launch {

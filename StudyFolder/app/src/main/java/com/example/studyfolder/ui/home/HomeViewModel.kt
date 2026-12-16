@@ -1,5 +1,6 @@
 package com.example.studyfolder.ui.home
 
+import com.example.studyfolder.data.AuthRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyfolder.data.DeviceCalendarSync
@@ -28,9 +29,15 @@ class HomeViewModel(
         viewModelScope.launch { repository.tasks.collect { refresh() } }
         viewModelScope.launch { repository.subjects.collect { refresh() } }
         viewModelScope.launch { repository.notes.collect { refresh() } } // catatan ikut menghitung streak
+        viewModelScope.launch { repository.openDays.collect { refresh() } }
+        // Membuka aplikasi = hari aktif untuk streak
+        viewModelScope.launch { repository.markOpenedToday() }
         load()
     }
 
+    /**
+     * [READ] Ambil ulang data dari server (dipanggil saat Beranda dibuka dan tombol "Coba lagi").
+     */
     fun load() {
         _uiState.value = _uiState.value.copy(isLoading = true, errorMessage = null)
         viewModelScope.launch {
@@ -40,7 +47,10 @@ class HomeViewModel(
         }
     }
 
-    /** Centang atau batal centang satu tugas, lalu simpan ke server. */
+    /**
+     * [UPDATE] Checklist deadline: status dibalik (selesai <-> belum) lalu dikirim ke server.
+     * Backend mengisi doneAt untuk streak dan XP. Tampilan ikut berubah lewat collect.
+     */
     fun toggleDone(taskId: Int) {
         val task = repository.tasks.value.find { it.id == taskId } ?: return
         viewModelScope.launch {
@@ -50,8 +60,11 @@ class HomeViewModel(
     }
 
     /**
-     * Masukkan semua tugas belum selesai yang belum ada di kalender HP.
-     * Dipanggil layar setelah izin kalender diberikan.
+     * Pengingat lewat kalender HP (fitur #4, Angel). Dipanggil setelah izin kalender diberikan.
+     * 1. Cari tugas belum selesai yang belum punya calendarEventId.
+     * 2. Tulis tiap tugas ke kalender HP lewat DeviceCalendarSync.addDeadline().
+     * 3. Simpan id acaranya ke server supaya tidak dobel.
+     * 4. Tampilkan pesan hasilnya.
      */
     fun syncToCalendar(calendar: DeviceCalendarSync) {
         viewModelScope.launch {
@@ -78,6 +91,10 @@ class HomeViewModel(
         _uiState.value = _uiState.value.copy(syncMessage = message)
     }
 
+    /**
+     * Bangun ulang isi Beranda: target hari ini (tugas yang deadline-nya hari ini), kelompok deadline
+     * (Terlambat, Hari ini, Minggu ini, Nanti, Selesai), jumlah tugas belum sinkron, nama user, dan streak dari calculateProgress().
+     */
     private fun refresh() {
         val now = LocalDateTime.now()
         val tasks = repository.tasks.value
@@ -88,8 +105,11 @@ class HomeViewModel(
             targetTotal = dueToday.size,
             sections = groupByDeadline(items, now),
             unsyncedCount = tasks.count { !it.isDone && it.calendarEventId == null },
+            userName = AuthRepository.userName.ifBlank { "teman" }, // nama dari akun yang login
             // Streak asli dari layar Progres (bukan angka contoh lagi)
-            streakDays = calculateProgress(tasks, repository.notes.value, repository.subjects.value, now.toLocalDate()).streak,
+            streakDays = calculateProgress(
+                tasks, repository.notes.value, repository.subjects.value, now.toLocalDate(), repository.openDays.value,
+            ).streak,
         )
     }
 }

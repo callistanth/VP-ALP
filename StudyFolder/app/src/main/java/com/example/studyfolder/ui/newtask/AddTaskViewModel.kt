@@ -31,7 +31,8 @@ class AddTaskViewModel(
     init {
         // Folder ikut berubah kalau ada folder baru dari layar Folder
         viewModelScope.launch {
-            repository.subjects.collect { subjects ->
+            repository.subjects.collect { all ->
+                val subjects = all.filter { it.canWrite } // folder "Bisa lihat" tidak bisa ditambah tugas
                 val selected = _uiState.value.selectedSubjectId ?: subjects.firstOrNull()?.id
                 _uiState.value = _uiState.value.copy(subjects = subjects, selectedSubjectId = selected)
             }
@@ -93,9 +94,14 @@ class AddTaskViewModel(
     }
 
     /**
-     * Simpan tugas ke backend dan upload fotonya.
-     * [calendar] diisi layar kalau izin kalender sudah diberikan (fitur #4 milik Angel), boleh null.
-     * Kalau berhasil, [onSaved] dipanggil dengan id tugas baru.
+     * [CREATE] Simpan tugas baru (langkah terakhir form Tugas baru).
+     * 1. validate(): folder, judul, panjang teks, dan deadline harus setelah waktu sekarang.
+     * 2. Buat Task dengan id 0 (id asli dibuat backend).
+     * 3. repository.addTask() -> POST /tasks + upload foto.
+     * 4. Kalau "Tambah ke kalender" aktif dan [calendar] tidak null (izin sudah diberikan):
+     *    tulis ke kalender HP lalu simpan id acaranya.
+     * 5. Hapus salinan foto lokal, kosongkan form, lalu onSaved(id tugas baru).
+     * Catatan: remindMe belum dipakai karena notifikasi pengingat belum dibuat.
      */
     fun save(calendar: DeviceCalendarSync?, onSaved: (Int) -> Unit) {
         val state = _uiState.value
@@ -131,6 +137,32 @@ class AddTaskViewModel(
                 .onFailure { e ->
                     _uiState.value = _uiState.value.copy(isSaving = false, errorMessage = e.message)
                 }
+        }
+    }
+
+    /**
+     * "Foto saja": simpan semua foto langsung ke folder yang dipilih, tanpa tugas atau catatan.
+     * Kalau berhasil, [onSaved] dipanggil dengan id folder.
+     */
+    fun savePhotosOnly(onSaved: (Int) -> Unit) {
+        val state = _uiState.value
+        val subjectId = state.selectedSubjectId
+        if (subjectId == null) {
+            _uiState.value = state.copy(errorMessage = "Pilih folder dulu")
+            return
+        }
+        if (state.photoPaths.isEmpty()) {
+            _uiState.value = state.copy(errorMessage = "Belum ada foto. Kembali ke kamera untuk memotret.")
+            return
+        }
+        _uiState.value = state.copy(isSaving = true, errorMessage = null)
+        viewModelScope.launch {
+            repository.savePhotosToFolder(subjectId, state.photoPaths.map { File(it) })
+                .onSuccess {
+                    discard() // foto sudah di server, salinan lokal dihapus
+                    onSaved(subjectId)
+                }
+                .onFailure { e -> _uiState.value = _uiState.value.copy(isSaving = false, errorMessage = e.message) }
         }
     }
 

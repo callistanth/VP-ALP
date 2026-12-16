@@ -22,6 +22,7 @@ class ProgressViewModel(
         viewModelScope.launch { repository.tasks.collect { refresh() } }
         viewModelScope.launch { repository.notes.collect { refresh() } }
         viewModelScope.launch { repository.subjects.collect { refresh() } }
+        viewModelScope.launch { repository.openDays.collect { refresh() } }
         load()
     }
 
@@ -34,6 +35,10 @@ class ProgressViewModel(
         }
     }
 
+    /**
+     * Hitung ulang statistik Progres setiap tugas / catatan / folder / hari buka berubah.
+     * Semua hitungannya ada di calculateProgress() (ProgressCalculator.kt).
+     */
     private fun refresh() {
         _uiState.value = _uiState.value.copy(
             stats = calculateProgress(
@@ -41,6 +46,7 @@ class ProgressViewModel(
                 notes = repository.notes.value,
                 subjects = repository.subjects.value,
                 today = LocalDate.now(),
+                openDays = repository.openDays.value,
             ),
         )
     }

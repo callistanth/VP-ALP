@@ -213,18 +213,7 @@ private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (task.isDone) TextDecoration.LineThrough else null,
                 )
-                // Titik kecil berwarna folder, supaya tetap tahu tugas ini dari folder mana
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(task.color.toColor())
-                            .border(1.dp, Ink, CircleShape),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(task.subjectName, style = MaterialTheme.typography.labelMedium)
-                }
+                Text(task.subjectName, style = MaterialTheme.typography.labelMedium)
                 Text("${task.photoCount} foto", style = MaterialTheme.typography.labelSmall, color = Muted)
             }
             Text(

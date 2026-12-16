@@ -1,4 +1,5 @@
-import { Note } from '@prisma/client';
+import { Note, TaskPhoto } from '@prisma/client';
+import { PhotoResponse, toPhotoResponse } from './photo.response';
 
 // Bentuk JSON ini harus sama dengan NoteDto di Android (data/remote/Dto.kt)
 export interface NoteResponse {
@@ -8,9 +9,10 @@ export interface NoteResponse {
   content: string;
   createdAt: Date;
   updatedAt: Date;
+  photos: PhotoResponse[];
 }
 
-export function toNoteResponse(note: Note): NoteResponse {
+export function toNoteResponse(note: Note & { photos: TaskPhoto[] }): NoteResponse {
   return {
     id: note.id,
     subjectId: note.subjectId,
@@ -18,5 +20,6 @@ export function toNoteResponse(note: Note): NoteResponse {
     content: note.content,
     createdAt: note.createdAt,
     updatedAt: note.updatedAt,
+    photos: note.photos.map(toPhotoResponse),
   };
 }

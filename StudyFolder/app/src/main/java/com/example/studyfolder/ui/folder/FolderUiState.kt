@@ -15,6 +15,7 @@ data class FolderItemUi(
     val photoCount: Int,
     val progress: Float,
     val nextDeadline: String,
+    val sharedLabel: String? = null, // mis. "dari teman" atau "3 anggota"
 )
 
 /** Semua yang ditampilkan layar Folder. */
@@ -40,6 +41,11 @@ fun buildFolderItems(subjects: List<Subject>, tasks: List<Task>, now: LocalDateT
             photoCount = subjectTasks.sumOf { it.photoPaths.size },
             progress = if (subjectTasks.isEmpty()) 0f else doneCount.toFloat() / subjectTasks.size,
             nextDeadline = if (nextTask == null) "Belum ada tugas" else deadlineLabel(nextTask.deadline, now),
+            sharedLabel = when {
+                !subject.isOwner -> "Dari teman"
+                subject.memberCount > 1 -> "${subject.memberCount} anggota"
+                else -> null
+            },
         )
     }
 }

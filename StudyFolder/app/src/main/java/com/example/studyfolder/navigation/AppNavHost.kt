@@ -1,5 +1,12 @@
 package com.example.studyfolder.navigation
 
+import androidx.compose.runtime.LaunchedEffect
+import com.example.studyfolder.ui.auth.LoginScreen
+import com.example.studyfolder.data.AuthRepository
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.studyfolder.ui.folderdetail.FolderTab
+import com.example.studyfolder.ui.newtask.SavePhotosScreen
+import com.example.studyfolder.ui.newtask.AddTaskViewModel
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -21,6 +28,7 @@ import com.example.studyfolder.ui.folder.FolderScreen
 import com.example.studyfolder.ui.folderdetail.FolderDetailScreen
 import com.example.studyfolder.ui.home.HomeScreen
 import com.example.studyfolder.ui.newtask.NewTaskScreen
+import com.example.studyfolder.ui.notes.NoteEditorScreen
 import com.example.studyfolder.ui.notes.NotesScreen
 import com.example.studyfolder.ui.progress.ProgressScreen
 import com.example.studyfolder.ui.taskdetail.TaskDetailScreen
@@ -34,6 +42,18 @@ import com.example.studyfolder.ui.theme.Cream
 fun AppNavHost(navController: NavHostController = rememberNavController()) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val selectedTab = backStackEntry?.destination?.toBottomTab()
+
+    // Sudah login -> mulai di Beranda. Belum -> mulai di layar Masuk.
+    val loggedIn by AuthRepository.loggedIn.collectAsStateWithLifecycle()
+    val startDestination: Any = remember { if (AuthRepository.loggedIn.value) HomeRoute else LoginRoute }
+    // Setelah logout (atau token habis), tutup semua layar dan kembali ke Masuk
+    LaunchedEffect(loggedIn) {
+        if (!loggedIn && navController.currentDestination?.hasRoute<LoginRoute>() == false) {
+            navController.navigate(LoginRoute) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+    }
 
     Scaffold(
         containerColor = Cream,
@@ -49,16 +69,38 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = HomeRoute,
+            startDestination = startDestination,
             modifier = Modifier.padding(innerPadding),
         ) {
+            composable<LoginRoute> {
+                LoginScreen(
+                    onLoggedIn = {
+                        navController.navigate(HomeRoute) {
+                            popUpTo(LoginRoute) { inclusive = true }
+                        }
+                    },
+                )
+            }
             composable<HomeRoute> {
                 HomeScreen(onTaskClick = { id -> navController.navigate(TaskDetailRoute(id)) })
             }
             composable<FolderRoute> {
                 FolderScreen(onFolderClick = { id -> navController.navigate(FolderDetailRoute(id)) })
             }
-            composable<NotesRoute> { NotesScreen() }
+            composable<NotesRoute> {
+                NotesScreen(
+                    onOpenNote = { id -> navController.navigate(NoteEditorRoute(noteId = id)) },
+                    onNewNote = { subjectId -> navController.navigate(NoteEditorRoute(subjectId = subjectId)) },
+                )
+            }
+            composable<NoteEditorRoute> { entry ->
+                val route = entry.toRoute<NoteEditorRoute>()
+                NoteEditorScreen(
+                    noteId = route.noteId,
+                    subjectId = route.subjectId,
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable<ProgressRoute> { ProgressScreen() }
 
             // 50%: isi folder (#7) dan detail tugas (#6). Argumen diambil dengan toRoute() (Week 6)
@@ -68,6 +110,8 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     subjectId = route.subjectId,
                     onBack = { navController.popBackStack() },
                     onTaskClick = { id -> navController.navigate(TaskDetailRoute(id)) },
+                    onNoteClick = { id -> navController.navigate(NoteEditorRoute(noteId = id)) },
+                    initialTab = FolderTab.entries.getOrElse(route.tab) { FolderTab.Tasks },
                 )
             }
             composable<TaskDetailRoute> { entry ->
@@ -86,7 +130,10 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
                     CameraScreen(
                         onClose = { navController.popBackStack(AddTaskGraph, inclusive = true) },
-                        onNext = { navController.navigate(NewTaskRoute) },
+                        // Setelah memotret: pilih Tugas, Catatan, atau Foto saja
+                        onChooseTask = { navController.navigate(NewTaskRoute) },
+                        onChooseNote = { navController.navigate(NewNoteFromCameraRoute) },
+                        onChoosePhotoOnly = { navController.navigate(SavePhotosRoute) },
                         vm = viewModel(graphEntry),
                     )
                 }
@@ -97,6 +144,37 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                         // 50%: setelah simpan, tutup alur tambah tugas lalu buka detail tugas baru
                         onSaved = { id ->
                             navController.navigate(TaskDetailRoute(id)) {
+                                popUpTo(AddTaskGraph) { inclusive = true }
+                            }
+                        },
+                        vm = viewModel(graphEntry),
+                    )
+                }
+                // Kamera -> Catatan: foto kamera jadi lampiran catatan baru
+                composable<NewNoteFromCameraRoute> { entry ->
+                    val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
+                    val cameraVm: AddTaskViewModel = viewModel(graphEntry)
+                    val cameraState by cameraVm.uiState.collectAsStateWithLifecycle()
+                    NoteEditorScreen(
+                        noteId = 0,
+                        subjectId = cameraState.selectedSubjectId ?: 0,
+                        initialPhotos = cameraState.photoPaths,
+                        onBack = { navController.popBackStack() },
+                        onFinished = {
+                            cameraVm.discard() // foto sudah ter-upload, salinan lokal dihapus
+                            navController.navigate(NotesRoute) {
+                                popUpTo(AddTaskGraph) { inclusive = true }
+                            }
+                        },
+                    )
+                }
+                // Kamera -> Foto saja: langsung simpan ke folder, lalu buka tab Foto di folder itu
+                composable<SavePhotosRoute> { entry ->
+                    val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
+                    SavePhotosScreen(
+                        onBack = { navController.popBackStack() },
+                        onSaved = { subjectId ->
+                            navController.navigate(FolderDetailRoute(subjectId, tab = 2)) {
                                 popUpTo(AddTaskGraph) { inclusive = true }
                             }
                         },

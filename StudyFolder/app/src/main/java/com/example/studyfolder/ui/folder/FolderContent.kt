@@ -1,5 +1,6 @@
 package com.example.studyfolder.ui.folder
 
+import androidx.compose.material.icons.rounded.GroupAdd
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import com.example.studyfolder.ui.components.label
@@ -20,7 +21,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -50,6 +50,7 @@ fun FolderContent(
     onFolderClick: (Int) -> Unit,
     onAddFolderClick: () -> Unit,
     onRetry: () -> Unit = {},
+    onJoinClick: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -68,7 +69,8 @@ fun FolderContent(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f),
             )
-            RoundIconButton(Icons.Rounded.Search, "Cari", onClick = {})
+            // Gabung ke folder teman pakai kode (fitur #15)
+            RoundIconButton(Icons.Rounded.GroupAdd, "Gabung pakai kode", onClick = onJoinClick)
         }
         Text(
             text = "${state.semesterLabel} · ${state.folders.size} mata kuliah",
@@ -142,6 +144,9 @@ private fun FolderCard(folder: FolderItemUi, onClick: () -> Unit) {
                 overflow = TextOverflow.Ellipsis,
             )
             Text("${folder.taskCount} tugas · ${folder.photoCount} foto", style = MaterialTheme.typography.labelSmall)
+            if (folder.sharedLabel != null) {
+                Text(folder.sharedLabel, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            }
             LinearProgressIndicator(
                 progress = { folder.progress },
                 modifier = Modifier
