@@ -20,6 +20,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studyfolder.data.PhotoStorage
 import com.example.studyfolder.ui.newtask.AddTaskViewModel
 
+/**
+ * Kamera dalam aplikasi (fitur #2, Michelle).
+ * Sudah: izin kamera, pratinjau, ambil beberapa foto, flash, foto terbawa ke form.
+ * Belum: ulang/hapus foto, crop, impor galeri/PDF (#10).
+ */
 @Composable
 fun CameraScreen(
     onClose: () -> Unit,
@@ -29,6 +34,7 @@ fun CameraScreen(
     val context = LocalContext.current
     val state by vm.uiState.collectAsStateWithLifecycle()
 
+    // BELUM DIAJARKAN: meminta izin kamera ke pengguna
     var hasPermission by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
@@ -41,6 +47,7 @@ fun CameraScreen(
         if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
+    // BELUM DIAJARKAN: controller CameraX
     val controller = remember {
         LifecycleCameraController(context).apply { setEnabledUseCases(CameraController.IMAGE_CAPTURE) }
     }

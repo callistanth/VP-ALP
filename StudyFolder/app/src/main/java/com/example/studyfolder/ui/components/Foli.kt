@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.example.studyfolder.data.model.FolderColor
 
+/** Maskot Foli, gambarnya dari Figma (langkah 4). */
 @Composable
 fun Foli(color: FolderColor, modifier: Modifier = Modifier) {
     Image(

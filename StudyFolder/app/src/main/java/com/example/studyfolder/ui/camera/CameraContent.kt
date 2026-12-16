@@ -45,6 +45,10 @@ import com.example.studyfolder.ui.theme.Ink
 import com.example.studyfolder.ui.theme.Lime
 import com.example.studyfolder.ui.theme.White
 
+/**
+ * Isi layar Kamera (stateless).
+ * [preview] diisi pratinjau kamera asli di branch michelle. Di main isinya placeholder.
+ */
 @Composable
 fun CameraContent(
     folderName: String,
@@ -66,6 +70,7 @@ fun CameraContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        // Bar atas: tutup, pilih folder, flash
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             DarkIconButton(Icons.Rounded.Close, "Tutup", onClose)
             Spacer(Modifier.weight(1f))
@@ -84,6 +89,7 @@ fun CameraContent(
             DarkIconButton(if (flashOn) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, "Flash", onToggleFlash)
         }
 
+        // Jendela kamera
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -92,12 +98,14 @@ fun CameraContent(
                 .background(CameraDark),
         ) {
             preview()
+            // Bingkai panduan dokumen
             Box(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .fillMaxSize(0.8f)
                     .border(3.dp, Lime, RoundedCornerShape(16.dp)),
             )
+            // Tips dari Foli
             Row(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -113,6 +121,7 @@ fun CameraContent(
             }
         }
 
+        // Kontrol bawah: impor, tombol foto, jumlah foto
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -163,11 +172,12 @@ private fun DarkIconButton(icon: ImageVector, description: String, onClick: () -
         description = description,
         onClick = onClick,
         background = White.copy(alpha = 0.12f),
-        borderColor = White.copy(alpha = 0.3f),
         tint = White,
+        borderColor = White.copy(alpha = 0.3f),
     )
 }
 
+/** Pengganti pratinjau kamera (di main, dan saat izin kamera belum diberikan). */
 @Composable
 fun PreviewPlaceholder() {
     Column(

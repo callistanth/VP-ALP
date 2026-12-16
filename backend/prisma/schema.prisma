@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// TABEL SUBJECT: folder mata kuliah (fitur #1, Callista)
+model Subject {
+  id        Int      @id @default(autoincrement())
+  name      String
+  color     String   /// "Lime" | "Pink" | "Lavender" | "Yellow"
+  createdAt DateTime @default(now()) @map("created_at")
+  tasks     Task[]
+
+  @@map("subjects")
+}
+
+/// TABEL TASK: tugas di dalam folder (fitur #3 dan #5)
+model Task {
+  id              Int         @id @default(autoincrement())
+  subjectId       Int         @map("subject_id")
+  title           String
+  deadline        DateTime
+  note            String?
+  isDone          Boolean     @default(false) @map("is_done")
+  calendarEventId String?     @map("calendar_event_id") /// id acara di kalender HP (fitur #4)
+  createdAt       DateTime    @default(now()) @map("created_at")
+  subject         Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  photos          TaskPhoto[]
+
+  @@index([subjectId])
+  @@map("tasks")
+}
+
+/// TABEL TASK_PHOTO: foto tugas (fitur #2). File-nya disimpan di folder uploads/
+model TaskPhoto {
+  id        Int      @id @default(autoincrement())
+  taskId    Int      @map("task_id")
+  url       String   /// mis. "/uploads/1733700000-123.jpg"
+  createdAt DateTime @default(now()) @map("created_at")
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@map("task_photos")
+}

@@ -52,6 +52,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+/** Isi layar Beranda (stateless): hanya menggambar dari state. */
 @Composable
 fun HomeContent(
     state: HomeUiState,
@@ -117,6 +118,7 @@ private fun HomeHeader(userName: String, streakDays: Int, today: LocalDate) {
     }
 }
 
+/** Strip 7 hari (Senin sampai Minggu) minggu ini. Hari ini berwarna gelap. */
 @Composable
 private fun DayStrip(today: LocalDate) {
     val monday = today.with(DayOfWeek.MONDAY)
@@ -171,6 +173,7 @@ private fun TargetCard(done: Int, total: Int) {
     }
 }
 
+/** Kartu satu tugas (Card, Week 4) dengan Checkbox untuk menandai selesai. */
 @Composable
 private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -> Unit) {
     Card(

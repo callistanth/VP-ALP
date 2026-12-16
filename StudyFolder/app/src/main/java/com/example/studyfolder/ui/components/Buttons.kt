@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.studyfolder.ui.theme.Ink
 import com.example.studyfolder.ui.theme.White
 
+/** Tombol utama hitam memanjang, mis. "Simpan tugas". */
 @Composable
 fun PrimaryButton(
     text: String,
@@ -53,6 +54,7 @@ fun PrimaryButton(
     }
 }
 
+/** Tombol ikon bulat, mis. Kembali, Cari, Tutup. */
 @Composable
 fun RoundIconButton(
     icon: ImageVector,
@@ -75,6 +77,7 @@ fun RoundIconButton(
     }
 }
 
+/** Chip pilihan, mis. nama mata kuliah di form Tugas baru. */
 @Composable
 fun SelectChip(text: String, selected: Boolean, color: Color, onClick: () -> Unit) {
     val shape = RoundedCornerShape(50)

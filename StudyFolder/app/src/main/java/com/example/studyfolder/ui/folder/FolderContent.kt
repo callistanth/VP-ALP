@@ -30,7 +30,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.studyfolder.ui.components.ErrorCard
 import com.example.studyfolder.ui.components.Foli
+import com.example.studyfolder.ui.components.LoadingRow
 import com.example.studyfolder.ui.components.PrimaryButton
 import com.example.studyfolder.ui.components.RoundIconButton
 import com.example.studyfolder.ui.components.toColor
@@ -38,11 +40,13 @@ import com.example.studyfolder.ui.theme.Ink
 import com.example.studyfolder.ui.theme.Muted
 import com.example.studyfolder.ui.theme.White
 
+/** Isi layar Folder (stateless): grid folder mata kuliah. */
 @Composable
 fun FolderContent(
     state: FolderUiState,
     onFolderClick: (Int) -> Unit,
     onAddFolderClick: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -69,6 +73,11 @@ fun FolderContent(
             color = Muted,
         )
         Spacer(Modifier.height(12.dp))
+        // 50%: status dari backend
+        if (state.isLoading && state.folders.isEmpty()) LoadingRow()
+        if (state.errorMessage != null) {
+            ErrorCard(state.errorMessage, onRetry, Modifier.padding(bottom = 12.dp))
+        }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.weight(1f),

@@ -19,7 +19,7 @@ private val StudyFolderColors = lightColorScheme(
 fun StudyFolderTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = StudyFolderColors,
-        typography = Typography,
+        typography = Typography, // dari Type.kt bawaan project
         content = content,
     )
 }

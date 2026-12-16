@@ -21,6 +21,10 @@ import com.example.studyfolder.data.model.FolderColor
 import com.example.studyfolder.ui.components.toColor
 import com.example.studyfolder.ui.theme.Ink
 
+/**
+ * Dialog "Folder mata kuliah baru" / "Ubah folder" (stateless).
+ * BELUM DIAJARKAN: AlertDialog (cara pakainya mirip Card: isi diberikan lewat parameter).
+ */
 @Composable
 fun AddFolderDialog(
     name: String,
@@ -29,10 +33,11 @@ fun AddFolderDialog(
     onColorChange: (FolderColor) -> Unit,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
+    title: String = "Folder mata kuliah baru", // 50%: dipakai juga untuk dialog ganti nama
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Folder mata kuliah baru") },
+        title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
