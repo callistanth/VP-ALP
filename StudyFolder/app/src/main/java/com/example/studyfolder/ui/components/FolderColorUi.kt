@@ -16,6 +16,20 @@ fun FolderColor.toColor(): Color = when (this) {
     FolderColor.Yellow -> Sunny
 }
 
+/**
+ * Arti warna folder = tingkat kepentingan.
+ * Disimpan di backend tetap sebagai nama warna ("Pink", "Yellow", ...), jadi backend tidak berubah.
+ */
+fun FolderColor.label(): String = when (this) {
+    FolderColor.Pink -> "Penting"
+    FolderColor.Yellow -> "Sedang"
+    FolderColor.Lavender -> "Biasa"
+    FolderColor.Lime -> "Santai"
+}
+
+/** Urutan pilihan di dialog folder: dari paling penting ke paling santai. */
+val FolderImportanceOrder = listOf(FolderColor.Pink, FolderColor.Yellow, FolderColor.Lavender, FolderColor.Lime)
+
 /** Gambar Foli di res/drawable untuk tiap FolderColor. */
 fun FolderColor.foliImage(): Int = when (this) {
     FolderColor.Lime -> R.drawable.foli_lime

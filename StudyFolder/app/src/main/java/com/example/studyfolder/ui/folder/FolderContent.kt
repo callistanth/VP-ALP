@@ -1,5 +1,8 @@
 package com.example.studyfolder.ui.folder
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import com.example.studyfolder.ui.components.label
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -115,7 +118,21 @@ private fun FolderCard(folder: FolderItemUi, onClick: () -> Unit) {
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Foli(color = folder.color, modifier = Modifier.size(56.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Foli(color = folder.color, modifier = Modifier.size(56.dp))
+                Spacer(Modifier.weight(1f))
+                // Arti warna folder
+                Text(
+                    text = folder.color.label(),
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(White)
+                        .border(1.dp, Ink, RoundedCornerShape(50))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
             Spacer(Modifier.weight(1f))
             Text(
                 text = folder.name,

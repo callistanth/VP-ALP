@@ -1,5 +1,8 @@
 package com.example.studyfolder.ui.folderdetail
 
+import com.example.studyfolder.ui.components.label
+import com.example.studyfolder.ui.home.toColor
+import com.example.studyfolder.ui.home.groupOf
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -97,7 +100,10 @@ fun FolderDetailContent(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
-                    Foli(color = color, modifier = Modifier.size(72.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Foli(color = color, modifier = Modifier.size(72.dp))
+                        Text(color.label(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
@@ -125,7 +131,7 @@ private fun FolderTaskCard(task: Task, now: LocalDateTime, onClick: () -> Unit, 
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         border = BorderStroke(2.dp, Ink),
-        colors = CardDefaults.cardColors(containerColor = White),
+        colors = CardDefaults.cardColors(containerColor = groupOf(task.deadline, task.isDone, now).toColor()), // warna = urgensi
     ) {
         Row(
             modifier = Modifier.padding(start = 4.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),

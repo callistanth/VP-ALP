@@ -1,5 +1,8 @@
 package com.example.studyfolder.ui.taskdetail
 
+import java.time.LocalDateTime
+import com.example.studyfolder.ui.home.toColor
+import com.example.studyfolder.ui.home.groupOf
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +82,9 @@ fun TaskDetailContent(
             if (state.isLoading && task == null) LoadingRow()
             if (state.errorMessage != null) ErrorCard(state.errorMessage, onRetry)
             if (task != null) {
-                // Label folder
+                // Label folder + label urgensi
+                val group = groupOf(task.deadline, task.isDone, LocalDateTime.now())
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -88,6 +93,16 @@ fun TaskDetailContent(
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(state.subject?.name ?: "Tanpa folder", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(group.toColor())
+                        .border(1.5.dp, Ink, RoundedCornerShape(50))
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                ) {
+                    Text(group.title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                }
                 }
                 Text(task.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 

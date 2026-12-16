@@ -13,5 +13,6 @@ val Pink = Color(0xFFFFA8D8)
 val Lavender = Color(0xFFB9B6FF)
 val Sunny = Color(0xFFFFD84D)
 val Tangerine = Color(0xFFFF9A52)
+val Cherry = Color(0xFFFF7A7A) // merah pastel untuk tugas terlambat
 
 val CameraDark = Color(0xFF2A2A36)

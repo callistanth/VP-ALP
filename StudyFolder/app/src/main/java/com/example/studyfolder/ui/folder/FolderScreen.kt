@@ -24,7 +24,7 @@ fun FolderScreen(
     // State dialog cukup disimpan di UI, karena hanya soal tampilan
     var showDialog by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
-    var newColor by remember { mutableStateOf(FolderColor.Lime) }
+    var newColor by remember { mutableStateOf(FolderColor.Lavender) }
 
     FolderContent(
         state = state,
@@ -42,7 +42,7 @@ fun FolderScreen(
             onConfirm = {
                 vm.addFolder(newName, newColor)
                 newName = ""
-                newColor = FolderColor.Lime
+                newColor = FolderColor.Lavender
                 showDialog = false
             },
             onDismiss = { showDialog = false },
