@@ -1,6 +1,7 @@
 package com.example.studyfolder.data.remote
 
 import com.example.studyfolder.data.model.FolderColor
+import com.example.studyfolder.data.model.Note
 import com.example.studyfolder.data.model.Subject
 import com.example.studyfolder.data.model.Task
 import java.time.Instant
@@ -25,6 +26,17 @@ fun TaskDto.toTask(): Task = Task(
     note = note,
     photoIds = photos.map { it.id },
     calendarEventId = calendarEventId?.toLongOrNull(),
+    createdAt = createdAt?.toLocalDateTime(),
+    doneAt = doneAt?.toLocalDateTime(),
+)
+
+fun NoteDto.toNote(): Note = Note(
+    id = id,
+    subjectId = subjectId,
+    title = title,
+    content = content,
+    createdAt = createdAt.toLocalDateTime(),
+    updatedAt = updatedAt.toLocalDateTime(),
 )
 
 /** Waktu di HP (zona lokal) -> teks ISO (UTC) untuk backend. */

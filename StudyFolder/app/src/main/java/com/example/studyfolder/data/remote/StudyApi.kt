@@ -42,6 +42,19 @@ interface StudyApi {
     @DELETE("tasks/{id}")
     suspend fun deleteTask(@Path("id") id: Int): Response<Unit>
 
+    // ---------- Catatan (Michelle) ----------
+    @GET("notes")
+    suspend fun getNotes(): List<NoteDto>
+
+    @POST("notes")
+    suspend fun createNote(@Body body: CreateNoteRequest): NoteDto
+
+    @PATCH("notes/{id}")
+    suspend fun updateNote(@Path("id") id: Int, @Body body: UpdateNoteRequest): NoteDto
+
+    @DELETE("notes/{id}")
+    suspend fun deleteNote(@Path("id") id: Int): Response<Unit>
+
     // ---------- Foto (Michelle) ----------
     // BELUM DIAJARKAN: @Multipart untuk mengirim file
     @Multipart

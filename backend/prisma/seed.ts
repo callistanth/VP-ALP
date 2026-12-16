@@ -12,25 +12,34 @@ function at(days: number, hour: number, minute: number): Date {
 
 async function main() {
   // Kosongkan tabel dan reset auto-increment supaya ID selalu mulai dari 1
-  await prisma.$executeRawUnsafe('TRUNCATE TABLE "task_photos", "tasks", "subjects" RESTART IDENTITY CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE TABLE "notes", "task_photos", "tasks", "subjects" RESTART IDENTITY CASCADE');
 
   const kalkulus = await prisma.subject.create({ data: { name: 'Kalkulus 1', color: 'Lime' } });
   const basisData = await prisma.subject.create({ data: { name: 'Basis Data', color: 'Pink' } });
   const mobile = await prisma.subject.create({ data: { name: 'Pemrograman Mobile', color: 'Lavender' } });
   const inggris = await prisma.subject.create({ data: { name: 'Bahasa Inggris', color: 'Yellow' } });
 
+  // createdAt dan doneAt dibuat mundur beberapa hari supaya streak di layar Progres langsung terisi
   await prisma.task.createMany({
     data: [
-      { subjectId: basisData.id, title: 'Laporan Praktikum ERD', deadline: at(0, 7, 0) },
-      { subjectId: kalkulus.id, title: 'Latihan Integral Bab 3', deadline: at(0, 23, 59), note: 'Nomor ganjil saja' },
-      { subjectId: inggris.id, title: 'Essay Opinion Writing', deadline: at(1, 21, 0) },
-      { subjectId: mobile.id, title: 'UI Mockup Aplikasi', deadline: at(3, 10, 0) },
-      { subjectId: inggris.id, title: 'Vocab Unit 5', deadline: at(9, 8, 0) },
-      { subjectId: kalkulus.id, title: 'Kuis Limit', deadline: at(-2, 9, 0), isDone: true },
+      { subjectId: basisData.id, title: 'Laporan Praktikum ERD', deadline: at(0, 7, 0), createdAt: at(-3, 10, 0) },
+      { subjectId: kalkulus.id, title: 'Latihan Integral Bab 3', deadline: at(0, 23, 59), note: 'Nomor ganjil saja', createdAt: at(-2, 19, 0) },
+      { subjectId: inggris.id, title: 'Essay Opinion Writing', deadline: at(1, 21, 0), createdAt: at(-1, 15, 0) },
+      { subjectId: mobile.id, title: 'UI Mockup Aplikasi', deadline: at(3, 10, 0), createdAt: at(0, 8, 0) },
+      { subjectId: inggris.id, title: 'Vocab Unit 5', deadline: at(9, 8, 0), createdAt: at(0, 9, 0) },
+      { subjectId: kalkulus.id, title: 'Kuis Limit', deadline: at(-2, 9, 0), isDone: true, createdAt: at(-4, 9, 0), doneAt: at(-3, 20, 0) },
     ],
   });
 
-  console.log('Seed selesai: 4 folder, 6 tugas');
+  await prisma.note.createMany({
+    data: [
+      { subjectId: kalkulus.id, title: 'Rumus turunan dasar', content: 'd/dx x^n = n x^(n-1)\nd/dx sin x = cos x\nd/dx cos x = -sin x', createdAt: at(-2, 20, 0) },
+      { subjectId: basisData.id, title: 'Normalisasi', content: '1NF: atribut atomik\n2NF: tidak ada ketergantungan parsial\n3NF: tidak ada ketergantungan transitif', createdAt: at(-1, 16, 0) },
+      { subjectId: mobile.id, title: 'Ide fitur', content: 'Kamera, folder warna-warni, pengingat deadline', createdAt: at(0, 10, 0) },
+    ],
+  });
+
+  console.log('Seed selesai: 4 folder, 6 tugas, 3 catatan');
 }
 
 main()

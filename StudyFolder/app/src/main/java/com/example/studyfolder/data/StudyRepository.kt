@@ -1,15 +1,19 @@
 package com.example.studyfolder.data
 
 import com.example.studyfolder.data.model.FolderColor
+import com.example.studyfolder.data.model.Note
 import com.example.studyfolder.data.model.Subject
 import com.example.studyfolder.data.model.Task
 import com.example.studyfolder.data.remote.ApiClient
+import com.example.studyfolder.data.remote.CreateNoteRequest
 import com.example.studyfolder.data.remote.CreateSubjectRequest
 import com.example.studyfolder.data.remote.CreateTaskRequest
 import com.example.studyfolder.data.remote.StudyApi
+import com.example.studyfolder.data.remote.UpdateNoteRequest
 import com.example.studyfolder.data.remote.UpdateSubjectRequest
 import com.example.studyfolder.data.remote.UpdateTaskRequest
 import com.example.studyfolder.data.remote.toIsoString
+import com.example.studyfolder.data.remote.toNote
 import com.example.studyfolder.data.remote.toSubject
 import com.example.studyfolder.data.remote.toTask
 import java.io.File
@@ -42,10 +46,15 @@ object StudyRepository {
     private val _tasks = MutableStateFlow<List<Task>>(emptyList())
     val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
 
+    // Catatan teks (fitur #14, Michelle)
+    private val _notes = MutableStateFlow<List<Note>>(emptyList())
+    val notes: StateFlow<List<Note>> = _notes.asStateFlow()
+
     /** Ambil ulang semua folder dan tugas dari server. */
     suspend fun refresh(): Result<Unit> = safeCall {
         _subjects.value = api.getSubjects().map { it.toSubject() }
         _tasks.value = api.getTasks().map { it.toTask() }
+        _notes.value = api.getNotes().map { it.toNote() }
     }
 
     // ---------- Folder ----------
@@ -69,6 +78,7 @@ object StudyRepository {
         api.deleteSubject(id).orThrow()
         _subjects.value = _subjects.value.filter { it.id != id }
         _tasks.value = _tasks.value.filter { it.subjectId != id }
+        _notes.value = _notes.value.filter { it.subjectId != id }
     }
 
     // ---------- Tugas ----------
@@ -118,6 +128,26 @@ object StudyRepository {
         val task = api.getTask(taskId).toTask()
         replaceTask(task)
         task
+    }
+
+    // ---------- Catatan (Michelle) ----------
+
+    suspend fun addNote(subjectId: Int, title: String, content: String): Result<Note> = safeCall {
+        val note = api.createNote(CreateNoteRequest(subjectId, title.trim(), content)).toNote()
+        _notes.value = listOf(note) + _notes.value
+        note
+    }
+
+    suspend fun updateNote(id: Int, subjectId: Int, title: String, content: String): Result<Note> = safeCall {
+        val updated = api.updateNote(id, UpdateNoteRequest(subjectId, title.trim(), content)).toNote()
+        // Catatan yang baru diubah pindah ke paling atas
+        _notes.value = listOf(updated) + _notes.value.filter { it.id != id }
+        updated
+    }
+
+    suspend fun deleteNote(id: Int): Result<Unit> = safeCall {
+        api.deleteNote(id).orThrow()
+        _notes.value = _notes.value.filter { it.id != id }
     }
 
     // ---------- Helper ----------

@@ -25,7 +25,7 @@ data class TaskSection(
 /** Semua yang ditampilkan layar Beranda. */
 data class HomeUiState(
     val userName: String = "Michelle",
-    val streakDays: Int = 12,
+    val streakDays: Int = 0,
     val targetDone: Int = 0,
     val targetTotal: Int = 0,
     val sections: List<TaskSection> = emptyList(),

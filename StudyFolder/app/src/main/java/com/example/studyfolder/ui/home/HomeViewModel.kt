@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studyfolder.data.DeviceCalendarSync
 import com.example.studyfolder.data.StudyRepository
+import com.example.studyfolder.ui.progress.calculateProgress
 import java.time.LocalDateTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -26,6 +27,7 @@ class HomeViewModel(
         // BELUM DIAJARKAN: collect, sama seperti FolderViewModel milik Callista
         viewModelScope.launch { repository.tasks.collect { refresh() } }
         viewModelScope.launch { repository.subjects.collect { refresh() } }
+        viewModelScope.launch { repository.notes.collect { refresh() } } // catatan ikut menghitung streak
         load()
     }
 
@@ -86,6 +88,8 @@ class HomeViewModel(
             targetTotal = dueToday.size,
             sections = groupByDeadline(items, now),
             unsyncedCount = tasks.count { !it.isDone && it.calendarEventId == null },
+            // Streak asli dari layar Progres (bukan angka contoh lagi)
+            streakDays = calculateProgress(tasks, repository.notes.value, repository.subjects.value, now.toLocalDate()).streak,
         )
     }
 }

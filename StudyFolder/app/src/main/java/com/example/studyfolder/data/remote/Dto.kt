@@ -28,6 +28,8 @@ data class TaskDto(
     val isDone: Boolean = false,
     val calendarEventId: String? = null,
     val photos: List<PhotoDto> = emptyList(),
+    val createdAt: String? = null,
+    val doneAt: String? = null,
 )
 
 @Serializable
@@ -53,3 +55,21 @@ data class UpdateTaskRequest(
     val isDone: Boolean? = null,
     val calendarEventId: String? = null,
 )
+
+// ---------- Catatan (fitur #14, Michelle) ----------
+
+@Serializable
+data class NoteDto(
+    val id: Int,
+    val subjectId: Int,
+    val title: String,
+    val content: String,
+    val createdAt: String,
+    val updatedAt: String,
+)
+
+@Serializable
+data class CreateNoteRequest(val subjectId: Int, val title: String, val content: String)
+
+@Serializable
+data class UpdateNoteRequest(val subjectId: Int? = null, val title: String? = null, val content: String? = null)

@@ -11,6 +11,8 @@ export interface TaskResponse {
   isDone: boolean;
   calendarEventId: string | null;
   photos: PhotoResponse[];
+  createdAt: Date;
+  doneAt: Date | null;
 }
 
 export function toTaskResponse(task: Task & { photos: TaskPhoto[] }): TaskResponse {
@@ -23,5 +25,7 @@ export function toTaskResponse(task: Task & { photos: TaskPhoto[] }): TaskRespon
     isDone: task.isDone,
     calendarEventId: task.calendarEventId,
     photos: task.photos.map(toPhotoResponse),
+    createdAt: task.createdAt,
+    doneAt: task.doneAt,
   };
 }

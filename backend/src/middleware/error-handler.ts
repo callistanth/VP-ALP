@@ -7,6 +7,7 @@ import { ErrorResponse } from '../models/error.response';
 function resourceName(req: Request): string {
   if (req.originalUrl.startsWith('/subjects')) return 'Subject';
   if (req.originalUrl.startsWith('/photos')) return 'Photo';
+  if (req.originalUrl.startsWith('/notes')) return 'Note';
   return 'Task';
 }
 

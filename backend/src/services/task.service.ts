@@ -20,7 +20,9 @@ export const taskService = {
     return prisma.task.create({ data, include: withPhotos });
   },
   update(id: number, data: z.infer<typeof updateTask>) {
-    return prisma.task.update({ where: { id }, data, include: withPhotos });
+    // Saat dicentang, simpan waktunya (dipakai streak dan XP). Saat batal centang, kosongkan lagi.
+    const doneAt = data.isDone === undefined ? {} : { doneAt: data.isDone ? new Date() : null };
+    return prisma.task.update({ where: { id }, data: { ...data, ...doneAt }, include: withPhotos });
   },
   // URL foto dikembalikan supaya file-nya bisa dihapus dari folder uploads
   async remove(id: number) {

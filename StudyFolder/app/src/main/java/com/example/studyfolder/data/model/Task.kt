@@ -14,4 +14,6 @@ data class Task(
     val note: String? = null,
     val photoIds: List<Int> = emptyList(), // urutannya sama dengan photoPaths, untuk hapus foto
     val calendarEventId: Long? = null, // id acara di kalender HP (fitur #4)
+    val createdAt: LocalDateTime? = null, // untuk streak dan XP
+    val doneAt: LocalDateTime? = null, // kapan dicentang selesai
 )
