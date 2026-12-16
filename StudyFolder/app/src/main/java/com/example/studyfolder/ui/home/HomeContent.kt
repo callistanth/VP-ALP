@@ -1,5 +1,9 @@
 package com.example.studyfolder.ui.home
 
+import com.example.studyfolder.ui.components.LoadingRow
+import com.example.studyfolder.ui.components.ErrorCard
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,6 +62,10 @@ fun HomeContent(
     state: HomeUiState,
     now: LocalDateTime,
     onToggleDone: (Int) -> Unit,
+    // ---- tambahan 50% ----
+    onTaskClick: (Int) -> Unit = {},
+    onRetry: () -> Unit = {},
+    onSyncCalendar: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -67,6 +75,10 @@ fun HomeContent(
         item { HomeHeader(state.userName, state.streakDays, now.toLocalDate()) }
         item { DayStrip(now.toLocalDate()) }
         item { TargetCard(state.targetDone, state.targetTotal) }
+        // 50%: status backend dan tombol sinkron kalender
+        if (state.isLoading && state.sections.isEmpty()) item { LoadingRow() }
+        if (state.errorMessage != null) item { ErrorCard(state.errorMessage, onRetry) }
+        item { CalendarSyncCard(state.unsyncedCount, state.syncMessage, onSyncCalendar) }
         for (section in state.sections) {
             item {
                 Text(
@@ -77,7 +89,7 @@ fun HomeContent(
                 )
             }
             items(section.tasks) { task ->
-                TaskCard(task, now, onToggleDone)
+                TaskCard(task, now, onToggleDone, onClick = { onTaskClick(task.id) })
             }
         }
     }
@@ -175,8 +187,9 @@ private fun TargetCard(done: Int, total: Int) {
 
 /** Kartu satu tugas (Card, Week 4) dengan Checkbox untuk menandai selesai. */
 @Composable
-private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -> Unit) {
+private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -> Unit, onClick: () -> Unit) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
         border = BorderStroke(2.dp, Ink),
@@ -208,6 +221,32 @@ private fun TaskCard(task: TaskItemUi, now: LocalDateTime, onToggleDone: (Int) -
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
             )
+        }
+    }
+}
+
+/** 50%: kartu sinkron kalender (fitur #4, Angel). */
+@Composable
+private fun CalendarSyncCard(unsyncedCount: Int, message: String?, onSync: () -> Unit) {
+    Card(
+        onClick = onSync,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(2.dp, Ink),
+        colors = CardDefaults.cardColors(containerColor = White),
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.CalendarMonth, contentDescription = null)
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Sinkron ke kalender HP", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Text(
+                    text = message ?: "$unsyncedCount deadline belum masuk kalender",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Muted,
+                )
+            }
+            Icon(Icons.Rounded.Sync, contentDescription = "Sinkron")
         }
     }
 }

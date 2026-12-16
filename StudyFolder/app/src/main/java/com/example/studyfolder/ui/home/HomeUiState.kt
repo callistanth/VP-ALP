@@ -29,6 +29,11 @@ data class HomeUiState(
     val targetDone: Int = 0,
     val targetTotal: Int = 0,
     val sections: List<TaskSection> = emptyList(),
+    // ---- tambahan 50% ----
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null,
+    val unsyncedCount: Int = 0, // tugas belum selesai yang belum masuk kalender HP
+    val syncMessage: String? = null,
 )
 
 /** Ubah Task (data) jadi TaskItemUi (yang dipakai UI). */

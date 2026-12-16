@@ -52,7 +52,9 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
             startDestination = HomeRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<HomeRoute> { HomeScreen() } // Angel menambah onTaskClick di tahap 50%-nya
+            composable<HomeRoute> {
+                HomeScreen(onTaskClick = { id -> navController.navigate(TaskDetailRoute(id)) })
+            }
             composable<FolderRoute> {
                 FolderScreen(onFolderClick = { id -> navController.navigate(FolderDetailRoute(id)) })
             }

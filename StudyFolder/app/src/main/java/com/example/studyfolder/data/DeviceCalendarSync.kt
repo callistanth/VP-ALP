@@ -1,5 +1,6 @@
 package com.example.studyfolder.data
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.provider.CalendarContract
@@ -14,7 +15,8 @@ import kotlinx.coroutines.withContext
 /**
  * Sinkron kalender (fitur #4, Angel).
  * Menulis acara deadline ke kalender HP, yang ikut tersinkron ke Google Calendar kalau ada akun Google di HP.
- * Sudah: tambah acara. Belum: ubah dan hapus acara saat tugas berubah.
+ * 20%: tambah acara.
+ * 50%: ubah dan hapus acara (dipakai saat tugas dihapus), isi acara dibuat di satu fungsi.
  */
 class DeviceCalendarSync(context: Context) {
 
@@ -29,15 +31,8 @@ class DeviceCalendarSync(context: Context) {
                 if (calendarId == null) {
                     null
                 } else {
-                    val endMillis = deadline.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                    val values = ContentValues().apply {
-                        put(CalendarContract.Events.CALENDAR_ID, calendarId)
-                        put(CalendarContract.Events.TITLE, "[$subjectName] $title")
-                        put(CalendarContract.Events.DESCRIPTION, "Deadline dari StudyFolder")
-                        put(CalendarContract.Events.DTSTART, endMillis - 30 * 60 * 1000L)
-                        put(CalendarContract.Events.DTEND, endMillis)
-                        put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
-                    }
+                    val values = eventValues(title, subjectName, deadline)
+                    values.put(CalendarContract.Events.CALENDAR_ID, calendarId)
                     val uri = resolver.insert(CalendarContract.Events.CONTENT_URI, values)
                     uri?.lastPathSegment?.toLongOrNull()
                 }
@@ -47,7 +42,41 @@ class DeviceCalendarSync(context: Context) {
         }
     }
 
-    // TODO(Angel): updateDeadline(eventId, ...) dan deleteDeadline(eventId)
+    /** 50%: ubah judul/jam acara yang sudah ada. Mengembalikan true kalau berhasil. */
+    suspend fun updateDeadline(eventId: Long, title: String, subjectName: String, deadline: LocalDateTime): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+                resolver.update(uri, eventValues(title, subjectName, deadline), null, null) > 0
+            } catch (e: SecurityException) {
+                false
+            }
+        }
+    }
+
+    /** 50%: hapus acara, mis. saat tugasnya dihapus. Mengembalikan true kalau berhasil. */
+    suspend fun deleteDeadline(eventId: Long): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, eventId)
+                resolver.delete(uri, null, null) > 0
+            } catch (e: SecurityException) {
+                false
+            }
+        }
+    }
+
+    /** Isi acara: judul "[Mata kuliah] Judul tugas", mulai 30 menit sebelum deadline. */
+    private fun eventValues(title: String, subjectName: String, deadline: LocalDateTime): ContentValues {
+        val endMillis = deadline.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return ContentValues().apply {
+            put(CalendarContract.Events.TITLE, "[$subjectName] $title")
+            put(CalendarContract.Events.DESCRIPTION, "Deadline dari StudyFolder")
+            put(CalendarContract.Events.DTSTART, endMillis - 30 * 60 * 1000L)
+            put(CalendarContract.Events.DTEND, endMillis)
+            put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+        }
+    }
 
     /** Cari kalender utama yang bisa ditulis. Kalau tidak ada, pakai kalender pertama yang bisa ditulis. */
     private fun findCalendarId(): Long? {

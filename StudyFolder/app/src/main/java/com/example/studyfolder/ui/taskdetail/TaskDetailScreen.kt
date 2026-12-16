@@ -8,14 +8,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studyfolder.data.DeviceCalendarSync
+import kotlinx.coroutines.launch
 
 /**
  * Detail tugas (fitur #6, Callista).
  * 50%: judul, folder, deadline, catatan, foto dari server, hapus foto, tandai selesai, hapus tugas
- *      (Angel nanti menambah: acara di kalender HP ikut dihapus).
+ *      (acara di kalender HP ikut dihapus memakai fungsi milik Angel).
  * Belum: edit judul/deadline, lihat foto layar penuh.
  */
 @Composable
@@ -24,6 +28,8 @@ fun TaskDetailScreen(
     onBack: () -> Unit,
     vm: TaskDetailViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val state by vm.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(taskId) { vm.start(taskId) }
@@ -48,8 +54,11 @@ fun TaskDetailScreen(
             confirmButton = {
                 TextButton(onClick = {
                     showDeleteConfirm = false
-                    // Angel menambah: hapus juga acara di kalender HP (tahap 50% Angel)
-                    vm.deleteTask()
+                    val eventId = state.task?.calendarEventId
+                    scope.launch {
+                        if (eventId != null) DeviceCalendarSync(context).deleteDeadline(eventId)
+                        vm.deleteTask()
+                    }
                 }) { Text("Hapus") }
             },
             dismissButton = {
