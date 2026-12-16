@@ -13,7 +13,7 @@ object ApiClient {
      * Emulator: 10.0.2.2 = localhost laptop.
      * HP asli: ganti dengan IP laptop di Wi-Fi yang sama, mis. "http://192.168.1.10:3000/".
      */
-    const val BASE_URL = "http://10.0.2.2:3000/"
+    const val BASE_URL = "http://10.0.182.14:3000/" // HP asli (IP laptop). Emulator: "http://10.0.2.2:3000/"
 
     private val json = Json {
         ignoreUnknownKeys = true // backend juga mengirim createdAt, tidak dipakai di app
