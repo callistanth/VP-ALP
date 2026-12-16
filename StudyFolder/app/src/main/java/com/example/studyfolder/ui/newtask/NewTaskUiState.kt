@@ -13,8 +13,11 @@ data class NewTaskUiState(
     val addToCalendar: Boolean = true,
     val remindMe: Boolean = true,
     val errorMessage: String? = null,
+    // ---- tambahan 50% ----
+    val note: String = "",
+    val isSaving: Boolean = false,
 ) {
-    /** Tombol Simpan aktif kalau folder dan judul sudah diisi. */
+    /** Tombol Simpan aktif kalau folder dan judul sudah diisi dan tidak sedang menyimpan. */
     val canSave: Boolean
-        get() = selectedSubjectId != null && title.isNotBlank()
+        get() = selectedSubjectId != null && title.isNotBlank() && !isSaving
 }

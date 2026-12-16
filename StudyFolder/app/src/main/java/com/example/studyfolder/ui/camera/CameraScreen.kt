@@ -3,6 +3,7 @@ package com.example.studyfolder.ui.camera
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.ImageCapture
 import androidx.camera.view.CameraController
@@ -22,8 +23,9 @@ import com.example.studyfolder.ui.newtask.AddTaskViewModel
 
 /**
  * Kamera dalam aplikasi (fitur #2, Michelle).
- * Sudah: izin kamera, pratinjau, ambil beberapa foto, flash, foto terbawa ke form.
- * Belum: ulang/hapus foto, crop, impor galeri/PDF (#10).
+ * 20%: izin kamera, pratinjau, ambil beberapa foto, flash, foto terbawa ke form.
+ * 50%: impor beberapa foto dari galeri, folder diambil dari backend (hapus foto ada di form Tugas baru).
+ * Belum: crop, impor PDF (#10).
  */
 @Composable
 fun CameraScreen(
@@ -51,6 +53,17 @@ fun CameraScreen(
     val controller = remember {
         LifecycleCameraController(context).apply { setEnabledUseCases(CameraController.IMAGE_CAPTURE) }
     }
+    // 50%: pilih beberapa foto dari galeri
+    // BELUM DIAJARKAN: Photo Picker bawaan Android, tidak perlu izin tambahan
+    val galleryLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(maxItems = 10),
+    ) { uris ->
+        for (uri in uris) {
+            val path = PhotoStorage.copyFromGallery(context, uri)
+            if (path != null) vm.addPhoto(path)
+        }
+    }
+
     var flashOn by remember { mutableStateOf(false) }
     var isCapturing by remember { mutableStateOf(false) }
 
@@ -88,7 +101,9 @@ fun CameraScreen(
                 )
             }
         },
-        onImport = { /* TODO: fitur #10 impor dari galeri atau PDF */ },
+        onImport = {
+            galleryLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        },
         onNext = onNext,
         preview = {
             if (hasPermission) CameraXPreview(controller) else PreviewPlaceholder()

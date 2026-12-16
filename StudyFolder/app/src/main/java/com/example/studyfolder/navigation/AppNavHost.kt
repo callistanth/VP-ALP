@@ -92,7 +92,12 @@ fun AppNavHost(navController: NavHostController = rememberNavController()) {
                     val graphEntry = remember(entry) { navController.getBackStackEntry<AddTaskGraph>() }
                     NewTaskScreen(
                         onBack = { navController.popBackStack() },
-                        onSaved = { navController.popBackStack(HomeRoute, inclusive = false) }, // Michelle mengubah ini di tahap 50%-nya
+                        // 50%: setelah simpan, tutup alur tambah tugas lalu buka detail tugas baru
+                        onSaved = { id ->
+                            navController.navigate(TaskDetailRoute(id)) {
+                                popUpTo(AddTaskGraph) { inclusive = true }
+                            }
+                        },
                         vm = viewModel(graphEntry),
                     )
                 }

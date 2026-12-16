@@ -1,5 +1,10 @@
 package com.example.studyfolder.ui.newtask
 
+import java.io.File
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,7 +28,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -67,6 +71,9 @@ fun NewTaskContent(
     onRemindMeChange: (Boolean) -> Unit,
     onAddPhoto: () -> Unit,
     onSave: () -> Unit,
+    // ---- tambahan 50% ----
+    onRemovePhoto: (String) -> Unit = {},
+    onNoteChange: (String) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -90,7 +97,7 @@ fun NewTaskContent(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            PhotoSlots(state.photoPaths.size, onAddPhoto)
+            PhotoSlots(state.photoPaths, onAddPhoto, onRemovePhoto)
 
             FieldLabel("Simpan ke folder")
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -111,6 +118,16 @@ fun NewTaskContent(
                 label = { Text("Judul tugas") },
                 placeholder = { Text("mis. Latihan Integral Bab 3") },
                 singleLine = true,
+                shape = RoundedCornerShape(16.dp),
+            )
+
+            OutlinedTextField(
+                value = state.note,
+                onValueChange = onNoteChange,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text("Catatan (opsional)") },
+                placeholder = { Text("mis. Kerjakan nomor ganjil saja") },
+                minLines = 2,
                 shape = RoundedCornerShape(16.dp),
             )
 
@@ -151,7 +168,7 @@ fun NewTaskContent(
             )
         }
         PrimaryButton(
-            text = "Simpan tugas",
+            text = if (state.isSaving) "Menyimpan..." else "Simpan tugas",
             onClick = onSave,
             enabled = state.canSave,
             modifier = Modifier.padding(vertical = 12.dp),
@@ -164,30 +181,49 @@ private fun FieldLabel(text: String) {
     Text(text, style = MaterialTheme.typography.labelLarge, color = Muted)
 }
 
+/** 50%: pratinjau foto asli (bukan kotak kosong) dengan tombol hapus di tiap foto. */
 @Composable
-private fun PhotoSlots(photoCount: Int, onAddPhoto: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        repeat(minOf(photoCount, 3)) {
+private fun PhotoSlots(photoPaths: List<String>, onAddPhoto: () -> Unit, onRemovePhoto: (String) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(photoPaths) { path ->
+            Box(modifier = Modifier.size(80.dp)) {
+                // BELUM DIAJARKAN: AsyncImage (Coil) bisa menampilkan File dari penyimpanan HP
+                AsyncImage(
+                    model = File(path),
+                    contentDescription = "Foto tugas",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Cream)
+                        .border(2.dp, Ink, RoundedCornerShape(14.dp)),
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp)
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(White)
+                        .border(1.dp, Ink, CircleShape)
+                        .clickable { onRemovePhoto(path) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Hapus foto", modifier = Modifier.size(14.dp))
+                }
+            }
+        }
+        item {
             Box(
                 modifier = Modifier
                     .size(80.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(Cream)
-                    .border(2.dp, Ink, RoundedCornerShape(14.dp)),
+                    .border(1.5.dp, Muted, RoundedCornerShape(14.dp))
+                    .clickable { onAddPhoto() },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.Image, contentDescription = null, tint = Muted)
+                Icon(Icons.Rounded.Add, contentDescription = "Tambah foto", tint = Muted)
             }
-        }
-        Box(
-            modifier = Modifier
-                .size(80.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .border(1.5.dp, Muted, RoundedCornerShape(14.dp))
-                .clickable { onAddPhoto() },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.Add, contentDescription = "Tambah foto", tint = Muted)
         }
     }
 }
